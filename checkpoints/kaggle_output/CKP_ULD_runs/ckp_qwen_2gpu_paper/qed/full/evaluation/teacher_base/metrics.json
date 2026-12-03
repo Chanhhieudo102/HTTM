@@ -1,0 +1,17 @@
+{
+  "n": 1355,
+  "primary_metric": "token_f1",
+  "secondary_metric": "exact_match",
+  "token_f1": 64.95642904440939,
+  "exact_match": 44.64944649446495,
+  "format_rate": 0.9608856088560885,
+  "empty_count": 0,
+  "length_limit_count": 53,
+  "generation_seconds": 136.5001838219978,
+  "metric_settings": {
+    "token_f1_max_over_gold": true,
+    "scale": "0–100"
+  },
+  "extractive_rate": 0.5394833948339484,
+  "generation_peak_vram_mib": 3307.7587890625
+}

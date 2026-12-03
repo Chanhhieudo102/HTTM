@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "presentation-finalization.v1",
+  "finalSha256": "11acd34ca039e4c4f54fd3bdd177f486c59503d9b4db90bd4836afc8e0f9fe72",
+  "byteCount": 1252042,
+  "packageIntegrity": {
+    "chart_count": 0,
+    "claim_boundary": "Structural package checks only; no slide text, notes, formulas, chart values, or native PowerPoint execution were inspected.",
+    "finding_count": 0,
+    "findings": [],
+    "notes_parts_skipped": 15,
+    "relationship_part_count": 45,
+    "slide_count": 15,
+    "status": "pass",
+    "exitCode": 0,
+    "findingCount": 0,
+    "warnings": []
+  },
+  "presentationLayout": {
+    "finding_count": 0,
+    "findings": [],
+    "font_policy": {
+      "chart_workbook_text_uses": {},
+      "checked_text_script_count": 207,
+      "native_font_rendering_verified": false,
+      "observed_font_families": [
+        "Calibri"
+      ],
+      "observed_font_use_counts": {
+        "Calibri": 207
+      },
+      "passed": true,
+      "performed": true,
+      "primary_font_families": [
+        "Calibri"
+      ],
+      "size_grid": {
+        "increment_pt": 0.5,
+        "nonconforming_uses": 0,
+        "passed": true,
+        "preserved_source_uses": 4
+      }
+    },
+    "semantic_headings_checked_by_slide": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0
+    },
+    "slide_count": 15,
+    "slide_size_in": [
+      13.3333,
+      7.5
+    ],
+    "speaker_notes_slides_checked": 15,
+    "subtitle_rules": {
+      "checked_slides": 15,
+      "matched_rules": [],
+      "passed": true,
+      "performed": true,
+      "template_sha256": null
+    },
+    "warning_count": 0,
+    "warnings": [],
+    "exitCode": 0,
+    "findingCount": 0,
+    "fontPolicy": {
+      "chart_workbook_text_uses": {},
+      "checked_text_script_count": 207,
+      "native_font_rendering_verified": false,
+      "observed_font_families": [
+        "Calibri"
+      ],
+      "observed_font_use_counts": {
+        "Calibri": 207
+      },
+      "passed": true,
+      "performed": true,
+      "primary_font_families": [
+        "Calibri"
+      ],
+      "size_grid": {
+        "increment_pt": 0.5,
+        "nonconforming_uses": 0,
+        "passed": true,
+        "preserved_source_uses": 4
+      }
+    }
+  },
+  "fontSelection": {
+    "basis": "reference",
+    "approvedFamilies": [
+      "Calibri"
+    ],
+    "scriptFonts": {},
+    "userRequestQuoteSha256": null,
+    "referenceSha256": "08a52de7843c65b136f10926db0b5013c537d57cf5b72a3d35cbe22db3d885c9",
+    "referenceFontsVerifiedInEncodedText": true,
+    "chart_workbook_text_uses": {},
+    "checked_text_script_count": 207,
+    "native_font_rendering_verified": false,
+    "observed_font_families": [
+      "Calibri"
+    ],
+    "observed_font_use_counts": {
+      "Calibri": 207
+    },
+    "passed": true,
+    "performed": true,
+    "primary_font_families": [
+      "Calibri"
+    ],
+    "size_grid": {
+      "increment_pt": 0.5,
+      "nonconforming_uses": 0,
+      "passed": true,
+      "preserved_source_uses": 4
+    }
+  },
+  "firstPartyImport": {
+    "performed": true,
+    "passed": true,
+    "slideCount": 15,
+    "sha256": "11acd34ca039e4c4f54fd3bdd177f486c59503d9b4db90bd4836afc8e0f9fe72",
+    "runtimeNodeModules": "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1130-1169-0_26.1130.1169.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules",
+    "nodeExecutable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-1169-0_26.1130.1169.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe"
+  },
+  "nativeTableArithmetic": {
+    "performed": true,
+    "checked_column_count": 0,
+    "checks": [],
+    "claim_boundary": "Displayed-value arithmetic with rounding tolerance; not source-data verification.",
+    "eligible_table_count": 0,
+    "finding_count": 0,
+    "findings": [],
+    "native_table_count": 0,
+    "passed": true,
+    "schema_version": "presentation-native-table-arithmetic.v1",
+    "skipped_tables": [],
+    "slide_count": 15,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "nativeChartTitles": {
+    "performed": true,
+    "checks": [],
+    "finding_count": 0,
+    "findings": [],
+    "native_chart_count": 0,
+    "native_powerpoint_verified": false,
+    "passed": true,
+    "presentation_sha256": "11acd34ca039e4c4f54fd3bdd177f486c59503d9b4db90bd4836afc8e0f9fe72",
+    "review_items": [],
+    "schema_version": "presentation-native-chart-titles.v1",
+    "slide_count": 15,
+    "source_text_emitted": false,
+    "unresolved_linked_title_count": 0
+  },
+  "sourceDerivedPolicyFlags": [
+    "--expected-slide-size-emu",
+    "12192000,6858000",
+    "--cover-role",
+    "preserve",
+    "--cover-exhibit-source",
+    "D:\\BKDN\\2026-2027\\HTTM\\CK\\ULD_Paper_va_Ket_qua_Training.pptx",
+    "--require-semantic-heading-punctuation",
+    "--approved-font-family",
+    "Calibri",
+    "--check-subtitle-rules"
+  ],
+  "nativeChartValidation": {
+    "detectedOwnerSlides": [],
+    "detectedChartCount": 0,
+    "targetApplication": null,
+    "sourceChartOwnersExplicitlyDeclared": false,
+    "validatorRan": false,
+    "passed": true
+  }
+}

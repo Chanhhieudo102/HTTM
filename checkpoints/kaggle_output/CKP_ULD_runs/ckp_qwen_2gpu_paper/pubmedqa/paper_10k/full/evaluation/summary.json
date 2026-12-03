@@ -1,0 +1,188 @@
+{
+  "dataset": "pubmedqa",
+  "mode": "full",
+  "split": "test",
+  "seed": 42,
+  "teacher_selection": {
+    "variant": "qlora",
+    "adapter": "teacher/fit/checkpoints/step_000157/adapter"
+  },
+  "primary_metric": "bertscore_f1",
+  "secondary_metric": "rouge_l",
+  "student_schedule": {
+    "seed": 42,
+    "learning_rate": 4e-05,
+    "epochs": 5,
+    "accumulation": 4,
+    "save_every": 80,
+    "max_steps": null,
+    "batch_size": 8,
+    "total_updates": 785,
+    "world_size": 2,
+    "effective_batch_size": 64
+  },
+  "metrics": {
+    "teacher_base": {
+      "n": 500,
+      "primary_metric": "bertscore_f1",
+      "secondary_metric": "rouge_l",
+      "bertscore_f1": 88.13429429531098,
+      "rouge_l": 23.128062502061244,
+      "format_rate": 0.742,
+      "empty_count": 0,
+      "length_limit_count": 129,
+      "generation_seconds": 185.47223407000286,
+      "metric_settings": {
+        "model": "roberta-base",
+        "layer": 10,
+        "rescale_with_baseline": false,
+        "idf": false,
+        "bertscore_version": "0.3.13",
+        "rouge_score_version": "0.1.2",
+        "bertscore_hash": "roberta-base_L10_no-idf_version=0.3.12(hug_trans=4.57.1)",
+        "rouge_use_stemmer": true,
+        "scale": "F1 × 100"
+      },
+      "generation_peak_vram_mib": 5895.15966796875
+    },
+    "teacher_qlora": {
+      "n": 500,
+      "primary_metric": "bertscore_f1",
+      "secondary_metric": "rouge_l",
+      "bertscore_f1": 89.65524944067002,
+      "rouge_l": 27.591462765248988,
+      "format_rate": 0.996,
+      "empty_count": 0,
+      "length_limit_count": 2,
+      "generation_seconds": 150.01980478898625,
+      "metric_settings": {
+        "model": "roberta-base",
+        "layer": 10,
+        "rescale_with_baseline": false,
+        "idf": false,
+        "bertscore_version": "0.3.13",
+        "rouge_score_version": "0.1.2",
+        "bertscore_hash": "roberta-base_L10_no-idf_version=0.3.12(hug_trans=4.57.1)",
+        "rouge_use_stemmer": true,
+        "scale": "F1 × 100"
+      },
+      "generation_peak_vram_mib": 6329.291015625
+    },
+    "raw_text": {
+      "n": 500,
+      "primary_metric": "bertscore_f1",
+      "secondary_metric": "rouge_l",
+      "bertscore_f1": 88.91340624094009,
+      "rouge_l": 23.790358927643826,
+      "format_rate": 0.998,
+      "empty_count": 0,
+      "length_limit_count": 1,
+      "generation_seconds": 27.91673431398524,
+      "metric_settings": {
+        "model": "roberta-base",
+        "layer": 10,
+        "rescale_with_baseline": false,
+        "idf": false,
+        "bertscore_version": "0.3.13",
+        "rouge_score_version": "0.1.2",
+        "bertscore_hash": "roberta-base_L10_no-idf_version=0.3.12(hug_trans=4.57.1)",
+        "rouge_use_stemmer": true,
+        "scale": "F1 × 100"
+      },
+      "generation_peak_vram_mib": 5246.41259765625
+    },
+    "uld": {
+      "n": 500,
+      "primary_metric": "bertscore_f1",
+      "secondary_metric": "rouge_l",
+      "bertscore_f1": 88.98506054878234,
+      "rouge_l": 24.050888987141906,
+      "format_rate": 0.998,
+      "empty_count": 0,
+      "length_limit_count": 1,
+      "generation_seconds": 28.09232064499522,
+      "metric_settings": {
+        "model": "roberta-base",
+        "layer": 10,
+        "rescale_with_baseline": false,
+        "idf": false,
+        "bertscore_version": "0.3.13",
+        "rouge_score_version": "0.1.2",
+        "bertscore_hash": "roberta-base_L10_no-idf_version=0.3.12(hug_trans=4.57.1)",
+        "rouge_use_stemmer": true,
+        "scale": "F1 × 100"
+      },
+      "generation_peak_vram_mib": 5246.41259765625
+    }
+  },
+  "table": [
+    {
+      "model": "teacher_base",
+      "split": "test",
+      "n": 500,
+      "bertscore_f1": 88.13429429531098,
+      "rouge_l": 23.128062502061244,
+      "generation_seconds": 185.47223407000286,
+      "train_examples": null,
+      "optimizer_steps": null,
+      "optimizer_seconds": null
+    },
+    {
+      "model": "teacher_qlora",
+      "split": "test",
+      "n": 500,
+      "bertscore_f1": 89.65524944067002,
+      "rouge_l": 27.591462765248988,
+      "generation_seconds": 150.01980478898625,
+      "train_examples": 10000,
+      "optimizer_steps": 314,
+      "optimizer_seconds": 7613.521529187006
+    },
+    {
+      "model": "raw_text",
+      "split": "test",
+      "n": 500,
+      "bertscore_f1": 88.91340624094009,
+      "rouge_l": 23.790358927643826,
+      "generation_seconds": 27.91673431398524,
+      "train_examples": 10000,
+      "optimizer_steps": 785,
+      "optimizer_seconds": 3862.7297977980634
+    },
+    {
+      "model": "uld",
+      "split": "test",
+      "n": 500,
+      "bertscore_f1": 88.98506054878234,
+      "rouge_l": 24.050888987141906,
+      "generation_seconds": 28.09232064499522,
+      "train_examples": 10000,
+      "optimizer_steps": 785,
+      "optimizer_seconds": 9157.13276811205
+    }
+  ],
+  "delta_uld": {
+    "bertscore_f1": 0.0716543078422518,
+    "rouge_l": 0.2605300594980804
+  },
+  "paired_bootstrap_95ci_primary": [
+    0.0031482696533203123,
+    0.14851466417312623
+  ],
+  "demo_cases": 4,
+  "runtime": {
+    "gpu": "Tesla T4",
+    "gpu_total_mib": 14911.6875,
+    "world_size": 2,
+    "cuda": "13.0",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.1",
+      "peft": "0.18.0",
+      "accelerate": "1.12.0",
+      "bitsandbytes": "0.48.2",
+      "bert-score": "0.3.13",
+      "rouge-score": "0.1.2"
+    }
+  }
+}

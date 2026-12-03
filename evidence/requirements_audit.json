@@ -1,0 +1,19 @@
+{
+  "audit_date": "2026-12-02",
+  "technical_deliverables": {
+    "imrad_report": "12 pages, LNCS template, 7 native equations",
+    "experiments": "QED/PubMedQA outputs and selected adapters restored; actual CPU inference checked",
+    "comparison_to_paper": "Conditional numerical comparison and explanations included",
+    "slides": "15 slides with notes for 10-minute talk",
+    "source_readme_data": "Present locally, original notebook source bundle preserved",
+    "bootstrap_verification": "Recomputed from saved per-example scores; matches original summary"
+  },
+  "pending_or_unverified": {
+    "github_url_txt": "github.txt still awaits URL",
+    "development_history": "No local .git found; external repository history not inspected",
+    "lecturer_access": "No confirmation of sharing with ninhkhanhduy@gmail.com",
+    "printed_copy": "Not verified",
+    "individual_contributions": "Names provided; presentation split is proposed, actual historical contributions not verified"
+  },
+  "submission_ready": false
+}

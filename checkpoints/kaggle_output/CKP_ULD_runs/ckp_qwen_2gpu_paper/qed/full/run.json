@@ -1,0 +1,61 @@
+{
+  "dataset": "qed",
+  "mode": "full",
+  "name": "ckp_qwen_2gpu_paper",
+  "seed": 42,
+  "uld_weight": 0.5,
+  "student_epochs": 5,
+  "batch_size": 0,
+  "grad_accum_steps": null,
+  "teacher_epochs": 2,
+  "teacher_lr": 0.0001,
+  "student_lr": 4e-05,
+  "num_gpus": 2,
+  "global_batch_size": 64,
+  "generation_batch_size": 0,
+  "vram_fraction": 0.85,
+  "checkpoint_every": 80,
+  "protocol": 3,
+  "teacher": "Qwen/Qwen2.5-3B-Instruct",
+  "student": "openai-community/gpt2-medium",
+  "sequence_cap": 384,
+  "answer_cap": 24,
+  "effective_batch_size": 64,
+  "lora": {
+    "teacher": {
+      "r": 8,
+      "lora_alpha": 16,
+      "target_modules": [
+        "q_proj",
+        "v_proj"
+      ],
+      "fan_in_fan_out": false,
+      "lora_dropout": 0.05,
+      "bias": "none"
+    },
+    "student": {
+      "r": 16,
+      "lora_alpha": 32,
+      "target_modules": [
+        "c_attn",
+        "c_proj"
+      ],
+      "fan_in_fan_out": true,
+      "lora_dropout": 0.05,
+      "bias": "none"
+    }
+  },
+  "teacher_quantization": {
+    "bits": 4,
+    "format": "nf4",
+    "double_quant": true,
+    "compute_dtype": "fp16"
+  },
+  "uld_temperature": 1.0,
+  "decoding": {
+    "do_sample": false,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 24
+  },
+  "qed_train_policy": "all_eligible"
+}

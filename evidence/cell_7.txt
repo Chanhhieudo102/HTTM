@@ -1,0 +1,2 @@
+QED · 7031 đáp án train · student batch/GPU 16 × 2 lần tích lũy × 2 GPU = 64 · 550 optimizer step mỗi nhánh · 194.43 phút cho lần chạy này
+PubMedQA 10k · 10000 đáp án train · student batch/GPU 8 × 4 lần tích lũy × 2 GPU = 64 · 785 optimizer step mỗi nhánh · 423.42 phút cho lần chạy này

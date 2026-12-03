@@ -1,0 +1,27 @@
+{
+  "test_ground_truth.json": {
+    "url": "https://raw.githubusercontent.com/pubmedqa/pubmedqa/master/data/test_ground_truth.json",
+    "bytes": 11414,
+    "sha256": "939fe566f09017d13b1ca64d2ddfee0bc2374b366048152997669cccedc44d51"
+  },
+  "qed-dev.jsonlines": {
+    "url": "https://raw.githubusercontent.com/google-research-datasets/QED/master/qed-dev.jsonlines",
+    "bytes": 2244232,
+    "sha256": "2ea322b71a333023380c3954083b81af2d5670c8ac47ddec58c843233895c429"
+  },
+  "ori_pqal.json": {
+    "url": "https://raw.githubusercontent.com/pubmedqa/pubmedqa/master/data/ori_pqal.json",
+    "bytes": 2584787,
+    "sha256": "8b3276be8942ebbd77f3ddcda12c1749bf0e490045a736fd8438ee40cf37a41d"
+  },
+  "qed-train.jsonlines": {
+    "url": "https://raw.githubusercontent.com/google-research-datasets/QED/master/qed-train.jsonlines",
+    "bytes": 11839736,
+    "sha256": "b5cf65414defef8d42f6778dbd3cf0fa710adcdcb86fc693ab8edec8f0be7faf"
+  },
+  "uld_paper_train.parquet": {
+    "url": "https://huggingface.co/datasets/Nicolas-BZRD/uld_loss_Mistral-7B-Instruct-v0.2-pubmed_qa_50k/resolve/91d8366270f4f87aec63f70d39d5dd44593514e3/data/train-00000-of-00001-40e3a93827f3a9cb.parquet",
+    "bytes": 58500204,
+    "sha256": "3dd184fe3c66d6efa60de5026c10b40bc8b1fac9b627e10e4a8b5f6236b3011e"
+  }
+}

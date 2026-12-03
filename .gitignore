@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+runs/
+.env
+.ipynb_checkpoints/
+checkpoints/models/
+*.partial

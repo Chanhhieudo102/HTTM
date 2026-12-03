@@ -1,0 +1,42 @@
+NHÓM 02 — KỊCH BẢN 10 PHÚT SLIDE + 5 PHÚT DEMO/Q&A
+
+Phân công dưới đây là ĐỀ XUẤT cho buổi thi, không phải xác nhận ai đã thực hiện công việc trong lịch sử. Nhóm cần thống nhất theo phần việc thực tế trước khi báo cáo.
+Đỗ Chánh Hiếu (102220016): giới thiệu câu hỏi nghiên cứu, thuật toán và thiết lập (slide 1–7, khoảng 4 phút).
+Nguyễn Hữu Tâm (102220040): kết quả, phân tích sai, đối chiếu và kết luận (slide 8–15, khoảng 6 phút).
+Cả hai thành viên cùng demo và trả lời đúng phần việc mình thực hiện.
+
+NHỊP TRÌNH BÀY
+0:00–0:30 slide 1: đặt câu hỏi ULD có giúp trong ngân sách nhỏ không.
+0:30–1:15 slide 2: khác tokenizer và vấn đề so logits theo ID.
+1:15–2:00 slide 3–4: giới thiệu OT thật ngắn, nói rõ bản triển khai là rank L1.
+2:00–2:45 slide 5: minh họa sort, pad và L1 = 0,40.
+2:45–4:00 slide 6–7: hai nhánh chung đáp án teacher, QLoRA/LoRA, split, lambda và seed.
+4:00–5:15 slide 8–9: điểm test, Delta trước làm tròn, CI chỉ theo câu test.
+5:15–6:15 slide 10–11: train loss giảm, không khẳng định chống overfitting.
+6:15–7:15 slide 12: một ca QED cải thiện, một ca sai và giới hạn BERTScore y khoa.
+7:15–8:00 slide 13: ULD tốn khoảng 2,4 lần thời gian loop.
+8:00–9:15 slide 14: so QED với Bảng 2 bài gốc, chỉ so xu hướng do settings khác.
+9:15–10:00 slide 15: kết luận trong phạm vi một seed, không nói tái lập toàn bộ.
+
+DEMO DỰ PHÒNG KHÔNG CẦN GPU (khoảng 90 giây)
+Mở terminal trong project_ULD_nhom02:
+  python verify_project.py
+  python demo.py
+Mở notebook có outputs để chỉ log học, số step và hai đồ thị loss. Nêu đây là bằng chứng lưu từ lượt chạy trước. demo.py chỉ đọc bằng chứng, không được giới thiệu là suy luận mới.
+
+DEMO INFERENCE THỰC TẾ
+ĐÃ CHUẨN BỊ: chạy start_demo.bat hoặc mở http://127.0.0.1:7860 khi server hoạt động. Checkpoint tốt nhất đã tải theo result.json, backbone/tokenizer đúng revision, chạy được trên CPU. Hướng dẫn chi tiết: DEMO_README.md.
+Kịch bản 90–120 giây: chọn mẫu Beijing, bấm Sinh mới (CE sai, ULD=Peking); chọn mẫu tác giả I Can Only Imagine (CE đúng, ULD sai); nhập câu mới về thủ đô nước Pháp với context Paris để chứng minh đang sinh mới. Có thể bổ sung PubMedQA nếu còn thời gian, khoảng 16 giây trên CPU đã đo cho mẫu dài.
+Không dùng demo.py làm bằng chứng suy luận trực tiếp; giao diện thực tế là demo_app.py. Giữ Internet tắt vẫn chạy được khi đã cài đủ môi trường và có checkpoints/models/. Mang máy hiện tại hoặc sao chép model + cài môi trường trên máy thi trước.
+
+CÂU HỎI DỰ KIẾN
+1. Tại sao không dùng KL? — Hai vocab có ID khác nghĩa. KL theo từng tọa độ cần một không gian sự kiện/ánh xạ chung; padding chỉ chỉnh chiều không tạo ánh xạ ngữ nghĩa.
+2. ULD chuyển kiến thức gì sau sort? — Hình dạng phân phối theo hạng. Sort bỏ danh tính token; CE neo đáp án cụ thể.
+3. Ghép token thế nào? — Ghép theo thứ tự các token nội dung tới min độ dài; không có căn chỉnh ngữ nghĩa, không tính EOS trong rank loss.
+4. Tại sao PubMedQA tăng ít? — Có thể liên quan độ dài, LoRA, lambda và thước đo; chưa có ablation xác nhận nguyên nhân.
+5. CI dương chứng minh gì? — Biến thiên khi lấy lại cặp câu hỏi test ở seed 42. Chưa chứng minh ổn định qua nhiều seed.
+6. Sao BERTScore 88,99 khác bài gốc khoảng 30? — Cấu hình metric chưa đồng nhất, không được trừ/xếp hạng trực tiếp.
+7. Có chống overfitting không? — Chưa kết luận được từ train loss, cần validation loss định kỳ.
+8. C_ij=1 có tạo ra rank L1 không? — Ma trận mọi phần tử bằng 1 cho tổng chi phí 1. Báo cáo chỉ gọi công thức đang chạy là rank L1, không đồng nhất hai biểu thức.
+9. Source có khớp notebook không? — verify_project.py đối chiếu byte từng module với source_bundle gốc.
+10. Đã chạy lại GPU tại phiên hoàn thiện chưa? — Chưa huấn luyện lại GPU. Đã tải checkpoint và chạy suy luận mới trên CPU; ba mẫu test khớp bản Kaggle ở cả CE và ULD. Đây là kiểm tra inference, không phải thực nghiệm huấn luyện mới.

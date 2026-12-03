@@ -1,0 +1,76 @@
+# Universal Logit Distillation — Nhóm 02
+
+Đỗ Chánh Hiếu — 102220016; Nguyễn Hữu Tâm — 102220040.
+
+Tái lập một phần ULD: Qwen2.5-3B-Instruct QLoRA → GPT-2 Medium LoRA, QED và PubMedQA 10k. Bài gốc: https://arxiv.org/abs/2402.12030v3.
+
+## Mở demo suy luận trực tiếp
+Trên máy đã chuẩn bị, nhấp đúp `start_demo.bat` và mở http://127.0.0.1:7860. Demo nạp checkpoint thật, cho nhập câu hỏi/ngữ cảnh và sinh mới hai nhánh CE/ULD. Hướng dẫn đầy đủ trong [DEMO_README.md](DEMO_README.md).
+
+Đã tải adapter được chọn bằng validation: QED CE step 440, ULD step 550; PubMedQA CE/ULD step 157. Backbone và tokenizer đúng revision đã có trên máy. Ba mẫu test sinh mới trên CPU khớp Kaggle ở cả hai nhánh; câu hỏi mới về thủ đô Pháp sinh `Paris`. Bằng chứng ở `evidence/live_demo_validation.json`.
+
+## Những gì có trong project
+- `ckp_uld/`: nguồn nguyên bản giải nén từ notebook được cung cấp, không thay thuật toán đã tạo kết quả.
+- `notebooks/experiment_with_outputs.ipynb`: notebook gốc, có log và kết quả.
+- `configs/`: cấu hình khớp lượt seed 42, lambda 0.5, LR student 4e-5, 5 epoch, batch hiệu dụng 64.
+- `evidence/`: số liệu trích từ notebook, log, bảng HTML và hai đồ thị.
+- `data/raw/`: dữ liệu công khai đã tải, có SHA-256. `data/prepared_*`: split dựng lại seed 42 với số lượng khớp giao thức, kiểm tra overlap bằng 0.
+- `demo.py`: xem số liệu lưu, không chạy inference.
+- `demo_app.py`, `demo_inference.py`: giao diện và CLI suy luận thật; `start_demo.bat` mở giao diện.
+- `checkpoints/kaggle_output/`: metadata, prompt test, dự đoán gốc và 6 adapter đã chọn từ Kaggle. `checkpoints/models/`: model nền/tokenizer đã tải để dùng offline, không đưa vào GitHub/ZIP source.
+- `verify_project.py`: kiểm tra cấu hình, nguồn bundle và bằng chứng, không cần GPU.
+
+## Chạy xem bằng chứng ngay trên CPU
+Từ thư mục gốc project, dùng Python 3.11 trở lên:
+```sh
+python verify_project.py
+python demo.py
+python -m unittest discover -s tests -v
+```
+Riêng `demo.py` in kết quả đã lưu. Để suy luận trực tiếp, chạy `demo_app.py` bằng môi trường `.venv` đã cài hoặc dùng `start_demo.bat`. Checkpoint đã chọn, model và output test gốc hiện đã tải; chưa tải toàn bộ trạng thái optimizer hoặc nhãn tổng hợp train của lượt Kaggle cũ.
+Project đã có dữ liệu nguồn và split dựng lại. Xem `data/README.md` để phân biệt dữ liệu nguồn này với đáp án tổng hợp Qwen của lượt chạy gốc. Có thể chạy `python fetch_public_data.py` và `python prepare_dataset.py` để tải/dựng lại (bước thứ hai cần pyarrow).
+
+## Chạy thực nghiệm CUDA
+Dùng Linux/Kaggle, bật Internet và accelerator **2 GPU Tesla T4**. Để kiểm tra đúng giao thức đã lưu, ưu tiên Kaggle với notebook gốc. Không chạy NCCL hai GPU trên Windows.
+1. Tạo môi trường Python tương thích và cài PyTorch CUDA theo GPU đang dùng (Kaggle thường có sẵn).
+2. Cài thư viện và kiểm tra accelerator:
+```sh
+python -m pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"
+```
+3. Kiểm tra toàn pipeline ngắn, gồm pause/resume:
+```sh
+python -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=2 --module ckp_uld.kaggle_worker --config configs/qed_smoke.json
+```
+4. Chạy full lần lượt:
+```sh
+python -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=2 --module ckp_uld.kaggle_worker --config configs/qed_full.json
+python -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=2 --module ckp_uld.kaggle_worker --config configs/pubmedqa_full.json
+```
+Nếu chỉ có một GPU, sao chép config, đặt num_gpus=1 và global_batch_size chia hết cho batch cố định (hoặc dùng auto), rồi dùng `python -m ckp_uld.kaggle_worker --config ...`. Đây là settings khác, cần lưu run name mới và đo lại kết quả.
+
+## Đọc đầu ra / tiếp tục chạy
+Mỗi run lưu dưới `runs/<name>/<dataset>/.../<mode>/`; PubMedQA thêm `paper_10k/`. Có `run.json`, revision model, split manifest, checkpoint, kết quả teacher/student và `evaluation/summary.json`. Đọc `evaluation/demo_cases.jsonl` và các file dự đoán để demo inference đã lưu, hoặc dùng notebook để sinh mới.
+Chạy lại cùng config để tiếp tục checkpoint; dùng tên run mới khi đổi settings. Không xóa khóa hoặc sửa manifest để ép ghép dữ liệu khác. Smoke đánh giá validation, không được trộn điểm smoke vào bảng full test.
+
+## Kết quả đã lưu (không chạy lại tại phiên đóng gói)
+|Dataset|CE|CE + ULD|Delta trước làm tròn|CI bootstrap 95%|
+|---|---:|---:|---:|---|
+|QED Token F1|54.38|55.56|1.181|[0.521, 1.857]|
+|PubMedQA BERTScore F1|88.91|88.99|0.072|[0.003, 0.149]|
+
+BERTScore: roberta-base, layer 10, idf=False, rescale=False, F1 × 100. CI chỉ đo biến thiên theo câu test ở seed 42, không thay thế nhiều seed. Đã khôi phục scored.jsonl, summary.json và checkpoint đã chọn từ Kaggle. Demo chỉ sinh mới các câu kiểm tra và câu nhập mới, không thay thế một lượt đánh giá lại toàn bộ test hoặc huấn luyện mới.
+
+## Lưu ý khi đối chiếu bài gốc
+Nhóm đổi teacher/student, thích nghi teacher bằng QLoRA, giới hạn context/answer, LoRA student và lambda=0.5. Không trừ trực tiếp PubMedQA 88.xx của nhóm với dải điểm bài gốc khi chưa thống nhất cấu hình metric. Không gọi rank L1 là nghiệm OT với ma trận mọi chi phí đều bằng 1.
+Log nguồn ghi PubMedQA split train 10.000 mẫu published + 0 mẫu PQA-U. Slide gốc có mô tả bù 39 mẫu chưa được log này chứng thực. Ví dụ BERTScore tăng ở PMID 18540901 chưa chứng minh câu trả lời đúng y khoa.
+
+## Môi trường và khả năng tái lập
+Nguồn requirements gốc không pin PyTorch; các thư viện phụ được bổ sung có khoảng phiên bản. Khi chạy thực tế, lưu `python -m pip freeze > environment.lock.txt`, `nvidia-smi`, cùng toàn bộ runtime/model metadata. Không gọi requirements này là lockfile tái lập bit-for-bit.
+Nếu cài trên Kaggle có xung đột gradio/diffusers, dùng kernel sạch cho pipeline này và kiểm tra import sau cài. Không dùng kết quả kernel cũ để khẳng định môi trường mới đã chạy đạt.
+
+## Nộp bài
+Thư mục `san_pham_nop/02` dành cho báo cáo, slide và github.txt. Nguồn project nằm riêng để đưa lên GitHub. Bổ sung URL repo thật và share cho GV trước hạn 20:00 ngày 13/12/2026 (giờ Việt Nam). Lịch sử commit từ thời điểm này cần phản ánh công việc thực tế; không dựng lại lịch sử giả.
+
+## Báo cáo theo template chính thức
+Báo cáo đã áp dụng splnproc2510.docm do nhóm cung cấp. DOCX không chứa macro; PDF xuất trực tiếp từ DOCX có 12 trang. Giữ nguyên styles và khổ/lề của template, bổ sung 7 công thức Equation native. Nguồn dựng và bản mẫu gốc ở artifact_sources/. Các script build_report.py cũ chỉ mô tả bản nháp trước khi có template.

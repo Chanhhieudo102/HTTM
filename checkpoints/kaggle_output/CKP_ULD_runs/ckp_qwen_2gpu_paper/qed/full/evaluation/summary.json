@@ -1,0 +1,164 @@
+{
+  "dataset": "qed",
+  "mode": "full",
+  "split": "test",
+  "seed": 42,
+  "teacher_selection": {
+    "variant": "qlora",
+    "adapter": "teacher/fit/checkpoints/step_000113/adapter"
+  },
+  "primary_metric": "token_f1",
+  "secondary_metric": "exact_match",
+  "student_schedule": {
+    "seed": 42,
+    "learning_rate": 4e-05,
+    "epochs": 5,
+    "accumulation": 2,
+    "save_every": 80,
+    "max_steps": null,
+    "batch_size": 16,
+    "total_updates": 550,
+    "world_size": 2,
+    "effective_batch_size": 64
+  },
+  "metrics": {
+    "teacher_base": {
+      "n": 1355,
+      "primary_metric": "token_f1",
+      "secondary_metric": "exact_match",
+      "token_f1": 64.95642904440939,
+      "exact_match": 44.64944649446495,
+      "format_rate": 0.9608856088560885,
+      "empty_count": 0,
+      "length_limit_count": 53,
+      "generation_seconds": 136.5001838219978,
+      "metric_settings": {
+        "token_f1_max_over_gold": true,
+        "scale": "0–100"
+      },
+      "extractive_rate": 0.5394833948339484,
+      "generation_peak_vram_mib": 3307.7587890625
+    },
+    "teacher_qlora": {
+      "n": 1355,
+      "primary_metric": "token_f1",
+      "secondary_metric": "exact_match",
+      "token_f1": 74.59615986184822,
+      "exact_match": 57.4169741697417,
+      "format_rate": 0.9653136531365314,
+      "empty_count": 0,
+      "length_limit_count": 47,
+      "generation_seconds": 136.8175064649986,
+      "metric_settings": {
+        "token_f1_max_over_gold": true,
+        "scale": "0–100"
+      },
+      "extractive_rate": 0.9070110701107011,
+      "generation_peak_vram_mib": 3314.7900390625
+    },
+    "raw_text": {
+      "n": 1355,
+      "primary_metric": "token_f1",
+      "secondary_metric": "exact_match",
+      "token_f1": 54.38095399575322,
+      "exact_match": 38.8929889298893,
+      "format_rate": 0.9918819188191882,
+      "empty_count": 0,
+      "length_limit_count": 11,
+      "generation_seconds": 24.625644145002294,
+      "metric_settings": {
+        "token_f1_max_over_gold": true,
+        "scale": "0–100"
+      },
+      "extractive_rate": 0.9210332103321033,
+      "generation_peak_vram_mib": 2219.80322265625
+    },
+    "uld": {
+      "n": 1355,
+      "primary_metric": "token_f1",
+      "secondary_metric": "exact_match",
+      "token_f1": 55.561934473506035,
+      "exact_match": 40.22140221402214,
+      "format_rate": 0.9911439114391144,
+      "empty_count": 0,
+      "length_limit_count": 12,
+      "generation_seconds": 25.07637805899867,
+      "metric_settings": {
+        "token_f1_max_over_gold": true,
+        "scale": "0–100"
+      },
+      "extractive_rate": 0.9276752767527675,
+      "generation_peak_vram_mib": 2219.80322265625
+    }
+  },
+  "table": [
+    {
+      "model": "teacher_base",
+      "split": "test",
+      "n": 1355,
+      "token_f1": 64.95642904440939,
+      "exact_match": 44.64944649446495,
+      "generation_seconds": 136.5001838219978,
+      "train_examples": null,
+      "optimizer_steps": null,
+      "optimizer_seconds": null
+    },
+    {
+      "model": "teacher_qlora",
+      "split": "test",
+      "n": 1355,
+      "token_f1": 74.59615986184822,
+      "exact_match": 57.4169741697417,
+      "generation_seconds": 136.8175064649986,
+      "train_examples": 7173,
+      "optimizer_steps": 226,
+      "optimizer_seconds": 3449.419855825002
+    },
+    {
+      "model": "raw_text",
+      "split": "test",
+      "n": 1355,
+      "token_f1": 54.38095399575322,
+      "exact_match": 38.8929889298893,
+      "generation_seconds": 24.625644145002294,
+      "train_examples": 7031,
+      "optimizer_steps": 550,
+      "optimizer_seconds": 1846.061864048008
+    },
+    {
+      "model": "uld",
+      "split": "test",
+      "n": 1355,
+      "token_f1": 55.561934473506035,
+      "exact_match": 40.22140221402214,
+      "generation_seconds": 25.07637805899867,
+      "train_examples": 7031,
+      "optimizer_steps": 550,
+      "optimizer_seconds": 4548.605033548006
+    }
+  ],
+  "delta_uld": {
+    "token_f1": 1.1809804777528186,
+    "exact_match": 1.3284132841328429
+  },
+  "paired_bootstrap_95ci_primary": [
+    0.5206024540294503,
+    1.8566605924801267
+  ],
+  "demo_cases": 5,
+  "runtime": {
+    "gpu": "Tesla T4",
+    "gpu_total_mib": 14911.6875,
+    "world_size": 2,
+    "cuda": "13.0",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.1",
+      "peft": "0.18.0",
+      "accelerate": "1.12.0",
+      "bitsandbytes": "0.48.2",
+      "bert-score": "0.3.13",
+      "rouge-score": "0.1.2"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "n": 500,
+  "primary_metric": "bertscore_f1",
+  "secondary_metric": "rouge_l",
+  "bertscore_f1": 88.91340624094009,
+  "rouge_l": 23.790358927643826,
+  "format_rate": 0.998,
+  "empty_count": 0,
+  "length_limit_count": 1,
+  "generation_seconds": 27.91673431398524,
+  "metric_settings": {
+    "model": "roberta-base",
+    "layer": 10,
+    "rescale_with_baseline": false,
+    "idf": false,
+    "bertscore_version": "0.3.13",
+    "rouge_score_version": "0.1.2",
+    "bertscore_hash": "roberta-base_L10_no-idf_version=0.3.12(hug_trans=4.57.1)",
+    "rouge_use_stemmer": true,
+    "scale": "F1 × 100"
+  },
+  "generation_peak_vram_mib": 5246.41259765625
+}

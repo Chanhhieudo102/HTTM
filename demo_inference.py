@@ -1,0 +1,128 @@
+"""Live CE/ULD inference from pinned backbone and Kaggle-selected LoRA adapters."""
+from __future__ import annotations
+import argparse,json,os,threading,time
+from datetime import datetime,timezone
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parent
+OUTPUT=ROOT/'checkpoints/kaggle_output'
+
+def read_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
+def read_jsonl(path):return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line.strip()]
+
+class DemoData:
+    def __init__(self):
+        self.runs={};self.tests={};self.cases={};self.results={};self.summaries={}
+        for path in sorted(OUTPUT.rglob('run.json')):
+            config=read_json(path);dataset=config['dataset'];run=path.parent
+            if dataset in self.runs:raise ValueError(f'Multiple runs for {dataset}; select a single run.')
+            self.runs[dataset]=run
+            self.tests[dataset]={row['id']:row for row in read_jsonl(run/'prompts/test.jsonl')}
+            self.cases[dataset]=read_jsonl(run/'evaluation/demo_cases.jsonl')
+            self.results[dataset]={method:read_json(run/f'students/{method}/result.json') for method in ['raw_text','uld']}
+            self.summaries[dataset]=read_json(run/'evaluation/summary.json')
+        if set(self.runs)!={'qed','pubmedqa'}:raise FileNotFoundError('Missing downloaded Kaggle run metadata.')
+
+    def sample_choices(self,dataset):
+        choices=[]
+        for case in self.cases[dataset]:
+            sign='tăng điểm' if case['delta']>0 else 'giảm điểm' if case['delta']<0 else 'đồng điểm'
+            choices.append((f"{sign}: {case['question'][:95]}",case['id']))
+        return choices
+
+    def example(self,dataset,identifier):return self.tests[dataset][str(identifier)]
+
+class InferenceEngine:
+    def __init__(self,data=None):
+        self.data=data or DemoData();self.lock=threading.RLock();self.model=None;self.tokenizers={};self.device=None
+
+    def load(self):
+        if self.model is not None:return
+        import torch
+        from transformers import AutoTokenizer,AutoModelForCausalLM
+        from peft import PeftModel
+        torch.set_num_threads(max(1,min(int(os.environ.get('DEMO_THREADS','4')),os.cpu_count() or 4)))
+        self.device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.models=read_json(next(iter(self.data.runs.values()))/'models.json')
+        for run in self.data.runs.values():
+            if read_json(run/'models.json')!=self.models:raise ValueError('Run model revisions differ.')
+        for role,info in self.models.items():
+            folder=ROOT/'checkpoints/models'/role/info['revision']
+            self.tokenizers[role]=AutoTokenizer.from_pretrained(folder,local_files_only=True,trust_remote_code=False)
+        backbone=ROOT/'checkpoints/models/student'/self.models['student']['revision']
+        model=AutoModelForCausalLM.from_pretrained(backbone,local_files_only=True,trust_remote_code=False,use_safetensors=True,
+            dtype=torch.float16 if self.device.type=='cuda' else torch.float32,attn_implementation='sdpa')
+        first=True
+        for dataset in ['qed','pubmedqa']:
+            run=self.data.runs[dataset]
+            for method in ['raw_text','uld']:
+                result=self.data.results[dataset][method];adapter=run/result['best']['adapter']
+                cfg=read_json(adapter/'adapter_config.json')
+                if cfg['base_model_name_or_path']!=self.models['student']['repo']:raise ValueError('Adapter backbone does not match run metadata.')
+                if not (adapter/'adapter_model.safetensors').exists():raise FileNotFoundError(adapter/'adapter_model.safetensors')
+                name=f'{dataset}_{method}'
+                if first:model=PeftModel.from_pretrained(model,adapter,adapter_name=name,is_trainable=False,local_files_only=True);first=False
+                else:model.load_adapter(adapter,adapter_name=name,is_trainable=False,local_files_only=True)
+        self.model=model.to(self.device).eval()
+
+    def run(self,dataset,question,context):
+        if dataset not in self.data.runs:raise ValueError('Unknown dataset.')
+        question=question.strip();context=context.strip()
+        if not question or not context:raise ValueError('Cần nhập cả câu hỏi và ngữ cảnh.')
+        if len(question)>4000 or len(context)>100000:raise ValueError('Câu hỏi hoặc ngữ cảnh vượt giới hạn demo.')
+        with self.lock:
+            start=time.perf_counter();self.load();load_seconds=time.perf_counter()-start
+            import torch
+            from ckp_uld.common import Run
+            from ckp_uld.modeling import fit_prompt,generate_batch
+            stored=next((r for r in self.data.tests[dataset].values() if r['question']==question and r['context']==context),None)
+            if stored is not None:
+                row=stored;prompt_source='stored Kaggle prompt_ids';refs=stored['references']
+            else:
+                run=Run(ROOT/'runs',dataset=dataset,mode='full')
+                row=fit_prompt({'id':'custom','question':question,'context':context,'references':[],
+                    'reference_parts':[]},run,self.tokenizers)
+                prompt_source='original fit_prompt with both pinned tokenizers';refs=[]
+            outputs={};times={};cap=24 if dataset=='qed' else 96
+            for method in ['raw_text','uld']:
+                self.model.set_adapter(f'{dataset}_{method}');self.model.eval()
+                begin=time.perf_counter()
+                with torch.inference_mode():
+                    result=generate_batch(self.model,self.tokenizers['student'],'student',[row],cap,self.device)[0]
+                if self.device.type=='cuda':torch.cuda.synchronize()
+                times[method]=time.perf_counter()-begin;outputs[method]=result
+            original=None
+            if stored:
+                original=next((x for x in self.data.cases[dataset] if x['id']==stored['id']),None)
+            scores=None
+            if dataset=='qed' and refs:
+                from ckp_uld.evaluation import qed_scores
+                scores={method:{'token_f1':qed_scores(out['prediction'],refs)[0],
+                    'exact_match':qed_scores(out['prediction'],refs)[1]} for method,out in outputs.items()}
+            result={'mode':'LIVE_INFERENCE','generated_at':datetime.now(timezone.utc).isoformat(),
+                'dataset':dataset,'id':row['id'],'question':question,'context_used':row['context'],
+                'context_truncated':row.get('context_truncated',False),'references':refs,'device':str(self.device),
+                'load_seconds':load_seconds,'generation_seconds':times,'outputs':outputs,'scores':scores,
+                'checkpoint_steps':{m:self.data.results[dataset][m]['best']['step'] for m in outputs},
+                'backbone_revision':self.models['student']['revision'],'prompt_source':prompt_source,
+                'original_kaggle_case':original,
+                'matches_saved_predictions':({m:outputs[m]['prediction']==original[m] for m in outputs} if original else None)}
+            log=ROOT/'evidence/live_demo_history.jsonl';log.parent.mkdir(exist_ok=True)
+            with log.open('a',encoding='utf-8') as f:f.write(json.dumps(result,ensure_ascii=False)+'\n')
+            return result
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--dataset',choices=['qed','pubmedqa'],default='qed')
+    parser.add_argument('--id');parser.add_argument('--question');parser.add_argument('--context-file',type=Path)
+    parser.add_argument('--output',type=Path);args=parser.parse_args()
+    engine=InferenceEngine();data=engine.data
+    if args.question:
+        if not args.context_file:parser.error('--question requires --context-file')
+        question,context=args.question,args.context_file.read_text(encoding='utf-8')
+    else:
+        row=data.example(args.dataset,args.id or data.cases[args.dataset][0]['id']);question,context=row['question'],row['context']
+    result=engine.run(args.dataset,question,context)
+    if args.output:args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+
+if __name__=='__main__':main()

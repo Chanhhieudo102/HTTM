@@ -1,0 +1,65 @@
+{
+  "source": "https://www.kaggle.com/code/tmnguynhu/notebookb5e1035912/output",
+  "files": [
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/students/raw_text/fit/checkpoints/step_000157/adapter/adapter_config.json",
+      "bytes": 981,
+      "sha256": "4edff6ad2353f2cb5f131edec03a438958273bfee14b75720b0ab75eef8bdad4"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/students/raw_text/fit/checkpoints/step_000157/adapter/adapter_model.safetensors",
+      "bytes": 17320112,
+      "sha256": "c3a7aac26b74cf131b6e0f9fbf60e11365ced47ebff6f2afb7f696946b9c8bc9"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/students/uld/fit/checkpoints/step_000157/adapter/adapter_config.json",
+      "bytes": 981,
+      "sha256": "4edff6ad2353f2cb5f131edec03a438958273bfee14b75720b0ab75eef8bdad4"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/students/uld/fit/checkpoints/step_000157/adapter/adapter_model.safetensors",
+      "bytes": 17320112,
+      "sha256": "53e01a0b1eae1eae4b9de2b3d33572ba90acbc3c27acd273068d86e320065844"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/teacher/fit/checkpoints/step_000157/adapter/adapter_config.json",
+      "bytes": 977,
+      "sha256": "8689bfb52aa923b0cec1fed11980190c447462b2db4e39ce619afddff1368bcf"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/teacher/fit/checkpoints/step_000157/adapter/adapter_model.safetensors",
+      "bytes": 7391728,
+      "sha256": "c28f3759cec0024e1d1cfe5467c677128e7cb56613eba93cec8388b9ceb99b17"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/students/raw_text/fit/checkpoints/step_000440/adapter/adapter_config.json",
+      "bytes": 981,
+      "sha256": "4edff6ad2353f2cb5f131edec03a438958273bfee14b75720b0ab75eef8bdad4"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/students/raw_text/fit/checkpoints/step_000440/adapter/adapter_model.safetensors",
+      "bytes": 17320112,
+      "sha256": "606318d2cc5376d9778d149f8cf7cb11aecdcce0865a81cf7597ad56c8a74183"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/students/uld/fit/checkpoints/step_000550/adapter/adapter_config.json",
+      "bytes": 981,
+      "sha256": "4edff6ad2353f2cb5f131edec03a438958273bfee14b75720b0ab75eef8bdad4"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/students/uld/fit/checkpoints/step_000550/adapter/adapter_model.safetensors",
+      "bytes": 17320112,
+      "sha256": "96b9292fb920d6ee9f306c2b6a3e51f629cb3aaed35b3eaaa59eebea02b796fa"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/teacher/fit/checkpoints/step_000113/adapter/adapter_config.json",
+      "bytes": 977,
+      "sha256": "8689bfb52aa923b0cec1fed11980190c447462b2db4e39ce619afddff1368bcf"
+    },
+    {
+      "path": "CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/teacher/fit/checkpoints/step_000113/adapter/adapter_model.safetensors",
+      "bytes": 7391728,
+      "sha256": "ee05f35f781cb30fc7b2cbd1f9863542dcb2b7f62223e531744050238062b642"
+    }
+  ]
+}

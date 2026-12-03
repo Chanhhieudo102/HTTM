@@ -1,0 +1,24 @@
+{
+  "run": {
+    "output_root": "runs",
+    "dataset": "pubmedqa",
+    "mode": "full",
+    "name": "nhom02_full",
+    "seed": 42,
+    "uld_weight": 0.5,
+    "student_epochs": 5,
+    "teacher_epochs": 2,
+    "teacher_lr": 0.0001,
+    "student_lr": 4e-05,
+    "num_gpus": 2,
+    "global_batch_size": 64,
+    "batch_size": 0,
+    "grad_accum_steps": null,
+    "generation_batch_size": 0,
+    "vram_fraction": 0.85,
+    "checkpoint_every": 80,
+    "pubmedqa_train_source": "paper_50k",
+    "pubmedqa_train_size": 10000
+  },
+  "check_resume": false
+}

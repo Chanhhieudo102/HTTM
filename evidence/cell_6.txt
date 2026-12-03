@@ -1,0 +1,4 @@
+<pandas.io.formats.style.Styler at 0x7cb1e1958830>
+Bảng CSV · /kaggle/working/CKP_ULD_runs/ckp_qwen_2gpu_paper/reports/full/pubmedqa_10k/paper_table.csv
+QED · test n=1355 · teacher qlora · Δ ULD +1.181 · CI 95% [0.521, 1.857]
+PubMedQA 10k · test n=500 · teacher qlora · Δ ULD +0.072 · CI 95% [0.003, 0.149]
