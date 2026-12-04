@@ -74,7 +74,8 @@ class InferenceEngine:
             start=time.perf_counter();self.load();load_seconds=time.perf_counter()-start
             import torch
             from ckp_uld.common import Run
-            from ckp_uld.modeling import fit_prompt,generate_batch
+            from ckp_uld.modeling import fit_prompt
+            from demo_generation import generate_with_scores
             stored=next((r for r in self.data.tests[dataset].values() if r['question']==question and r['context']==context),None)
             if stored is not None:
                 row=stored;prompt_source='stored Kaggle prompt_ids';refs=stored['references']
@@ -88,7 +89,7 @@ class InferenceEngine:
                 self.model.set_adapter(f'{dataset}_{method}');self.model.eval()
                 begin=time.perf_counter()
                 with torch.inference_mode():
-                    result=generate_batch(self.model,self.tokenizers['student'],'student',[row],cap,self.device)[0]
+                    result=generate_with_scores(self.model,self.tokenizers['student'],row,cap,self.device)
                 if self.device.type=='cuda':torch.cuda.synchronize()
                 times[method]=time.perf_counter()-begin;outputs[method]=result
             original=None
@@ -102,7 +103,9 @@ class InferenceEngine:
             result={'mode':'LIVE_INFERENCE','generated_at':datetime.now(timezone.utc).isoformat(),
                 'dataset':dataset,'id':row['id'],'question':question,'context_used':row['context'],
                 'context_truncated':row.get('context_truncated',False),'references':refs,'device':str(self.device),
+                'prompt_tokens':len(row['prompt_ids']['student']),
                 'load_seconds':load_seconds,'generation_seconds':times,'outputs':outputs,'scores':scores,
+                'response_seconds':time.perf_counter()-start,
                 'checkpoint_steps':{m:self.data.results[dataset][m]['best']['step'] for m in outputs},
                 'backbone_revision':self.models['student']['revision'],'prompt_source':prompt_source,
                 'original_kaggle_case':original,

@@ -6,3 +6,4 @@ runs/
 .ipynb_checkpoints/
 checkpoints/models/
 *.partial
+evidence/demo_*.log

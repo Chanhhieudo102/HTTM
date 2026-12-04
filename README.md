@@ -74,3 +74,7 @@ Thư mục `san_pham_nop/02` dành cho báo cáo, slide và github.txt. Nguồn 
 
 ## Báo cáo theo template chính thức
 Báo cáo đã áp dụng splnproc2510.docm do nhóm cung cấp. DOCX không chứa macro; PDF xuất trực tiếp từ DOCX có 12 trang. Giữ nguyên styles và khổ/lề của template, bổ sung 7 công thức Equation native. Nguồn dựng và bản mẫu gốc ở artifact_sources/. Các script build_report.py cũ chỉ mô tả bản nháp trước khi có template.
+
+## Demo và tài liệu thực nghiệm
+
+Web `demo_app.py` phục vụ nhập câu hỏi/ngữ cảnh và xem hai câu trả lời CE/ULD cùng điểm chất lượng khi có gold, xác suất token và thời gian suy luận. Bảng điểm, biểu đồ và giải thích phương pháp nằm trong [tài liệu thực nghiệm offline](docs/ket_qua_thuc_nghiem.html). Chạy `python build_demo_docs.py` để tạo lại tài liệu từ output Kaggle.
