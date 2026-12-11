@@ -56,7 +56,7 @@ body.append(para('Đỗ Chánh Hiếu (102220016), Nguyễn Hữu Tâm (10222004
 body.append(para('Nhóm 02 — Học phần Các hệ thống thông minh',sample=2))
 for r in body[-1].findall('w:r',ns):
     for a in r.findall('w:rPr/w:vertAlign',ns):a.getparent().remove(a)
-summary='Chúng tôi tái lập một phần Universal Logit Distillation (ULD) bằng hai nhánh GPT-2 Medium học cùng đáp án từ Qwen2.5-3B-Instruct: CE only và CE + ULD. Teacher dùng QLoRA 4-bit, student dùng LoRA; thực nghiệm đã lưu sử dụng hai GPU Tesla T4, seed 42, với 7.031 đáp án QED và 10.000 đáp án PubMedQA. Trên 1.355 câu QED, ULD đạt 55,56 Token F1 so với 54,38 của CE, chênh lệch +1,181 điểm và bootstrap 95% [0,521; 1,857]. Trên 500 câu PubMedQA, ULD đạt 88,99 BERTScore F1 so với 88,91, chênh lệch +0,072 điểm và khoảng [0,003; 0,149]. Chi phí loop tối ưu tăng khoảng 2,4 lần. Kết quả hỗ trợ lợi ích ULD trong cấu hình đã đo, rõ hơn ở QED; một seed chưa chứng minh ổn định huấn luyện. Do mô hình, thích nghi teacher và phép chấm khác bài gốc, nghiên cứu chỉ đối chiếu có điều kiện. Số liệu trích từ notebook đầu vào, không phải lượt huấn luyện GPU mới trong phiên hoàn thiện tài liệu.'
+summary='Chúng tôi tái lập một phần Universal Logit Distillation (ULD) bằng hai nhánh GPT-2 Medium học cùng đáp án từ Qwen2.5-3B-Instruct: CE only và CE + ULD. Teacher dùng QLoRA 4-bit, student dùng LoRA. Lượt chạy Kaggle sử dụng hai GPU Tesla T4, seed 42, với 7.031 đáp án QED và 10.000 đáp án PubMedQA. Trên 1.355 câu QED, ULD đạt 55,56 Token F1 so với 54,38 của CE, chênh lệch +1,181 điểm và bootstrap 95% [0,521; 1,857]. Trên 500 câu PubMedQA, hai nhánh đạt 88,99 và 88,91 BERTScore F1, chênh lệch +0,072 điểm và khoảng [0,003; 0,149]. Chi phí vòng lặp tối ưu tăng khoảng 2,4 lần. Kết quả hỗ trợ lợi ích ULD trong cấu hình đã đo, rõ hơn ở QED. Một seed chưa chứng minh ổn định huấn luyện. Do mô hình, thích nghi teacher và phép chấm khác bài gốc, nghiên cứu chỉ đối chiếu có điều kiện. Phân tích dựa trên log và dự đoán của lượt chạy đã lưu; kiểm chứng bổ sung gồm tính lại thống kê và suy luận CPU từ checkpoint, không có lượt huấn luyện GPU mới.'
 p=deepcopy(samples[4]);ts=p.findall('.//w:t',ns);ts[0].text='Tóm tắt. ';ts[1].text=summary;body.append(p)
 p=deepcopy(samples[5]);ts=p.findall('.//w:t',ns);ts[0].text='Từ khóa:';ts[1].text=' ULD, chưng cất tri thức, khác tokenizer, QED, PubMedQA.'
 for t in ts[2:]:t.text=''
@@ -134,7 +134,7 @@ def equation(number):
     r=E.SubElement(p,tag('r'));E.SubElement(r,tag('tab'));E.SubElement(r,tag('t')).text=f'({number})'
     return p
 
-caps=['Điểm test của teacher và hai nhánh student.','Chênh lệch trước làm tròn và bootstrap 95% theo cặp.','Thời gian vòng lặp tối ưu và toàn pipeline.','Ví dụ đúng và sai trên QED.','Đối chiếu QED với Bảng 2 bài gốc trong các thiết lập khác nhau.']
+caps=['Điểm test của teacher và hai nhánh student.','Chênh lệch trước làm tròn và bootstrap 95% theo cặp.','Thời gian vòng lặp tối ưu và toàn pipeline.','Ví dụ đúng và sai trên QED.','Đối chiếu QED với Bảng 2 bài gốc trong các thiết lập khác nhau.','Các điều kiện thay đổi so với bài gốc và phạm vi đối chiếu.']
 i=0
 while i<len(lines):
     line=lines[i].strip();i+=1

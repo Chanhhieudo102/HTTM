@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-12-11T15:21:14.507155+00:00",
+  "report": {
+    "pages": 14,
+    "native_equations_in_methods": 7,
+    "tables": 6,
+    "figures": 2,
+    "macro_free": true,
+    "template_geometry_and_styles_preserved": true,
+    "visual_review_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "sha256": "afdae882e259bb2766a708caf90f91e0eaee8264ab0ab6d68763d75d6d6d5bf4",
+    "pdf_sha256": "294284c07d5f58b003f46a1cfebf0ab00c7127eb55ba9debb1816a335a63bf0a"
+  },
+  "presentation": {
+    "slides": 24,
+    "main": 16,
+    "hidden_backup": 8,
+    "planned_seconds": 600,
+    "sha256": "214058a6d8c87e5068ddf22a4e375450a561310c60ff8ee7b25299f606f9774d",
+    "notes_checked": 24
+  },
+  "scope": "Report focuses on the group experiment in IMRaD; original-paper summary serves only background and comparison",
+  "limitations_retained": [
+    "One training seed",
+    "Changed models and adaptation protocol",
+    "BERTScore protocols not established equivalent",
+    "Final IDs of 39 reserve targets not recovered",
+    "No complete synthetic train/optimizer snapshot",
+    "No GPU training rerun"
+  ],
+  "validation_boundary": "Structural and visual review; the 600-second presentation is a rehearsal plan, not a measured talk"
+}

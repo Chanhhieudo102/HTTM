@@ -26,6 +26,7 @@ CSS = """
 .explanation h3 {font-size:16px;margin:0 0 10px}.explanation p {margin:10px 0}
 .explanation blockquote {margin:10px 0;padding:12px 15px;border-left:3px solid var(--accent);background:var(--background-fill-secondary,#f1f5f9);border-radius:0 8px 8px 0;overflow-wrap:anywhere}
 .explanation mark {background:#fef08a;color:#172033;padding:1px 3px;border-radius:3px}
+.context-used {white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px 0}
 @media(max-width:700px){.analysis-grid{grid-template-columns:1fr}#hero{padding:22px}#hero h1{font-size:26px}.result-card{padding:16px}}
 """
 HERO = '''<div id="hero"><div class="eyebrow">NHÓM 02 · UNIVERSAL LOGIT DISTILLATION</div>
@@ -88,5 +89,10 @@ def render_result(result):
     if result['dataset'] == 'pubmedqa':
         note += ' Demo chưa tính BERTScore trực tiếp cho PubMedQA.'
     note += ' Xác suất token TB không phải xác suất câu trả lời đúng; hai mô hình có thể tự tin khi trả lời sai.'
+    if result.get('context_truncated'):
+        note += ('<p><b>Ngữ cảnh dài đã được rút gọn để vừa giới hạn mô hình.</b> '
+                 'Hai nhánh chỉ nhận phần văn bản dưới đây.</p>'
+                 '<details><summary>Xem ngữ cảnh mô hình đã nhận</summary>'
+                 '<div class="context-used">' + escape(result['context_used']) + '</div></details>')
     return (answer_card(result, 'raw_text'), answer_card(result, 'uld'), strip,
             token_panel(result), '<div class="notice">' + note + '</div>')

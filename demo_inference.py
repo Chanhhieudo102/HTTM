@@ -30,22 +30,58 @@ class DemoData:
             choices.append((f"{sign}: {case['question'][:95]}",case['id']))
         return choices
 
-    def example(self,dataset,identifier):return self.tests[dataset][str(identifier)]
+    def example(self,dataset,identifier):
+        if dataset not in self.tests:raise ValueError('Hãy chọn bộ mô hình QED hoặc PubMedQA.')
+        if identifier is None or str(identifier) not in self.tests[dataset]:
+            raise ValueError('Mẫu không còn hợp lệ. Hãy chọn lại một câu hỏi mẫu.')
+        return self.tests[dataset][str(identifier)]
 
 class InferenceEngine:
     def __init__(self,data=None):
         self.data=data or DemoData();self.lock=threading.RLock();self.model=None;self.tokenizers={};self.device=None
 
+    def check_assets(self):
+        """Fail before allocating the backbone if an offline dependency is missing."""
+        models=read_json(next(iter(self.data.runs.values()))/'models.json')
+        for run in self.data.runs.values():
+            if read_json(run/'models.json')!=models:raise ValueError('Run model revisions differ.')
+        required=[]
+        for role,info in models.items():
+            folder=ROOT/'checkpoints/models'/role/info['revision']
+            required.extend([folder/'config.json',folder/'tokenizer.json',folder/'tokenizer_config.json'])
+        student_folder=ROOT/'checkpoints/models/student'/models['student']['revision']
+        required.extend([student_folder/'model.safetensors',student_folder/'generation_config.json'])
+        for dataset,run in self.data.runs.items():
+            for method in ['raw_text','uld']:
+                adapter=run/self.data.results[dataset][method]['best']['adapter']
+                required.extend([adapter/'adapter_config.json',adapter/'adapter_model.safetensors'])
+        for path in required:
+            if not path.is_file():raise FileNotFoundError(path)
+        for dataset,run in self.data.runs.items():
+            for method in ['raw_text','uld']:
+                adapter=run/self.data.results[dataset][method]['best']['adapter']
+                if read_json(adapter/'adapter_config.json')['base_model_name_or_path']!=models['student']['repo']:
+                    raise ValueError('Adapter backbone does not match run metadata.')
+        return models
+
+    @staticmethod
+    def validate_input(dataset,question,context):
+        if dataset not in ['qed','pubmedqa']:raise ValueError('Hãy chọn bộ mô hình QED hoặc PubMedQA.')
+        if not isinstance(question,str) or not isinstance(context,str):
+            raise ValueError('Cần nhập cả câu hỏi và ngữ cảnh bằng văn bản.')
+        question,context=question.strip(),context.strip()
+        if not question or not context:raise ValueError('Cần nhập cả câu hỏi và ngữ cảnh.')
+        if len(question)>4000 or len(context)>100000:raise ValueError('Câu hỏi hoặc ngữ cảnh vượt giới hạn demo.')
+        return question,context
+
     def load(self):
         if self.model is not None:return
+        self.models=self.check_assets()
         import torch
         from transformers import AutoTokenizer,AutoModelForCausalLM
         from peft import PeftModel
         torch.set_num_threads(max(1,min(int(os.environ.get('DEMO_THREADS','4')),os.cpu_count() or 4)))
         self.device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-        self.models=read_json(next(iter(self.data.runs.values()))/'models.json')
-        for run in self.data.runs.values():
-            if read_json(run/'models.json')!=self.models:raise ValueError('Run model revisions differ.')
         for role,info in self.models.items():
             folder=ROOT/'checkpoints/models'/role/info['revision']
             self.tokenizers[role]=AutoTokenizer.from_pretrained(folder,local_files_only=True,trust_remote_code=False)
@@ -66,10 +102,7 @@ class InferenceEngine:
         self.model=model.to(self.device).eval()
 
     def run(self,dataset,question,context):
-        if dataset not in self.data.runs:raise ValueError('Unknown dataset.')
-        question=question.strip();context=context.strip()
-        if not question or not context:raise ValueError('Cần nhập cả câu hỏi và ngữ cảnh.')
-        if len(question)>4000 or len(context)>100000:raise ValueError('Câu hỏi hoặc ngữ cảnh vượt giới hạn demo.')
+        question,context=self.validate_input(dataset,question,context)
         with self.lock:
             start=time.perf_counter();self.load();load_seconds=time.perf_counter()-start
             import torch

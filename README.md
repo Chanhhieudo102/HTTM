@@ -4,13 +4,21 @@
 
 Tái lập một phần ULD: Qwen2.5-3B-Instruct QLoRA → GPT-2 Medium LoRA, QED và PubMedQA 10k. Bài gốc: https://arxiv.org/abs/2402.12030v3.
 
+## Báo cáo và slide mới nhất
+
+- [Báo cáo Word](deliverables/Bao_cao_ULD_nhom02.docx) và [PDF](deliverables/Bao_cao_ULD_nhom02.pdf): 14 trang theo template, cấu trúc IMRaD, 7 công thức chính trong Methods.
+- [Slide PowerPoint](deliverables/Slides_ULD_nhom02.pptx): 16 slide chính cho 10 phút và 8 slide dự phòng ẩn.
+- [Giải thích từng slide](docs/GIAI_THICH_SLIDE.md) và [kịch bản demo/Q&A](DEMO_VA_QA.txt).
+
+Các file trong `deliverables/` là bản hoàn thiện hiện tại. `artifact_sources/` chứa nguồn dựng và các bản nền phục vụ truy vết, không thay thế bản hoàn thiện.
+
 ## Mở demo suy luận trực tiếp
 Trên máy đã chuẩn bị, nhấp đúp `start_demo.bat` và mở http://127.0.0.1:7860. Demo nạp checkpoint thật, cho nhập câu hỏi/ngữ cảnh và sinh mới hai nhánh CE/ULD. Hướng dẫn đầy đủ trong [DEMO_README.md](DEMO_README.md).
 
 Đã tải adapter được chọn bằng validation: QED CE step 440, ULD step 550; PubMedQA CE/ULD step 157. Backbone và tokenizer đúng revision đã có trên máy. Ba mẫu test sinh mới trên CPU khớp Kaggle ở cả hai nhánh; câu hỏi mới về thủ đô Pháp sinh `Paris`. Bằng chứng ở `evidence/live_demo_validation.json`.
 
 ## Những gì có trong project
-- `ckp_uld/`: nguồn nguyên bản giải nén từ notebook được cung cấp, không thay thuật toán đã tạo kết quả.
+- `ckp_uld/`: nguồn nguyên bản giải nén từ notebook thực nghiệm của project, không thay thuật toán đã tạo kết quả.
 - `notebooks/experiment_with_outputs.ipynb`: notebook gốc, có log và kết quả.
 - `configs/`: cấu hình khớp lượt seed 42, lambda 0.5, LR student 4e-5, 5 epoch, batch hiệu dụng 64.
 - `evidence/`: số liệu trích từ notebook, log, bảng HTML và hai đồ thị.
@@ -63,7 +71,7 @@ BERTScore: roberta-base, layer 10, idf=False, rescale=False, F1 × 100. CI chỉ
 
 ## Lưu ý khi đối chiếu bài gốc
 Nhóm đổi teacher/student, thích nghi teacher bằng QLoRA, giới hạn context/answer, LoRA student và lambda=0.5. Không trừ trực tiếp PubMedQA 88.xx của nhóm với dải điểm bài gốc khi chưa thống nhất cấu hình metric. Không gọi rank L1 là nghiệm OT với ma trận mọi chi phí đều bằng 1.
-Log nguồn ghi PubMedQA split train 10.000 mẫu published + 0 mẫu PQA-U. Slide gốc có mô tả bù 39 mẫu chưa được log này chứng thực. Ví dụ BERTScore tăng ở PMID 18540901 chưa chứng minh câu trả lời đúng y khoa.
+Log nguồn ghi **split prompt train ban đầu** của PubMedQA gồm 10.000 mẫu công bố và 0 mẫu PQA-U. Sau khi teacher sinh và lọc đáp án, log còn 9.961 đích hợp lệ, rồi sinh mẫu dự phòng để bù 39 đích và giữ đủ 10.000 mẫu student. Đây là hai giai đoạn khác nhau. Mã ưu tiên các mẫu công bố còn lại trong nguồn dự phòng trước PQA-U; do chưa khôi phục `synthetic_manifest.json`, `teacher_answers.jsonl` và `reserve_prompts.jsonl` của lượt chạy gốc, hiện chưa xác minh trực tiếp ID và nguồn của 39 mẫu bù cuối cùng. Không suy từ split ban đầu rằng tập student cuối không có bù mẫu, cũng không coi bước bù là bằng chứng đã dùng PQA-U. Ví dụ BERTScore tăng ở PMID 18540901 chưa chứng minh câu trả lời đúng y khoa.
 
 ## Môi trường và khả năng tái lập
 Nguồn requirements gốc không pin PyTorch; các thư viện phụ được bổ sung có khoảng phiên bản. Khi chạy thực tế, lưu `python -m pip freeze > environment.lock.txt`, `nvidia-smi`, cùng toàn bộ runtime/model metadata. Không gọi requirements này là lockfile tái lập bit-for-bit.
@@ -73,7 +81,7 @@ Nếu cài trên Kaggle có xung đột gradio/diffusers, dùng kernel sạch ch
 Thư mục `san_pham_nop/02` dành cho báo cáo, slide và github.txt. Nguồn project nằm riêng để đưa lên GitHub. Bổ sung URL repo thật và share cho GV trước hạn 20:00 ngày 13/12/2026 (giờ Việt Nam). Lịch sử commit từ thời điểm này cần phản ánh công việc thực tế; không dựng lại lịch sử giả.
 
 ## Báo cáo theo template chính thức
-Báo cáo đã áp dụng splnproc2510.docm do nhóm cung cấp. DOCX không chứa macro; PDF xuất trực tiếp từ DOCX có 12 trang. Giữ nguyên styles và khổ/lề của template, bổ sung 7 công thức Equation native. Nguồn dựng và bản mẫu gốc ở artifact_sources/. Các script build_report.py cũ chỉ mô tả bản nháp trước khi có template.
+Báo cáo đã áp dụng splnproc2510.docm do nhóm cung cấp. DOCX không chứa macro; PDF xuất trực tiếp từ DOCX có 14 trang. Giữ nguyên styles và khổ/lề của template, bổ sung 7 công thức Equation native trong Methods, 6 bảng và 2 hình loss. Nguồn dựng và bản mẫu gốc ở artifact_sources/. Các script build_report.py cũ chỉ mô tả bản nháp trước khi có template.
 
 ## Demo và tài liệu thực nghiệm
 

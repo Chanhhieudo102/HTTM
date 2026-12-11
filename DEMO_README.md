@@ -8,12 +8,18 @@ Nhấp đúp `start_demo.bat`, hoặc truy cập http://127.0.0.1:7860 khi serve
 2. Bấm **Phân tích câu trả lời** để chạy hai adapter trên cùng đầu vào.
 3. Xem hai câu trả lời CE và CE + ULD. Khi sửa đầu vào, các câu trả lời cũ được xóa để tránh nhầm.
 
+Khi bắt đầu một lượt chạy, demo xóa kết quả cũ và tạm khóa bộ mô hình, mẫu, ô nhập và các nút thao tác. Sau khi xử lý xong hoặc gặp lỗi được xử lý, demo mở lại các điều khiển để tiếp tục sử dụng. Nếu đầu vào hiện tại khác đầu vào của lượt vừa hoàn tất, demo bỏ kết quả đó thay vì hiển thị đáp án cũ dưới câu hỏi mới.
+
+Có thể nạp lại mẫu đang chọn để khôi phục câu hỏi/ngữ cảnh sau khi chỉnh sửa, hoặc xóa đầu vào để nhập câu riêng. Bỏ chọn mẫu không gây lỗi và không tự gán đáp án chuẩn cho câu nhập riêng.
+
+Nếu ngữ cảnh vượt giới hạn mô hình, demo thông báo đã rút gọn và cho mở phần văn bản thực sự được đưa vào cả hai nhánh. Phần đối chiếu căn cứ cũng dùng chính phần văn bản này.
+
 ## Điểm số trong demo
 
 - **Xác suất token TB:** trung bình hình học của xác suất có điều kiện của các token nội dung thực sự được sinh, không tính EOS. Công thức: `exp(mean(log p(token_t | prompt, token_<t)))`. Không phải xác suất câu trả lời đúng và chưa được hiệu chỉnh độ tin cậy. Không dùng chỉ số này để kết luận mô hình nào chính xác hơn.
 - **Token F1, Exact Match:** chấm trực tiếp theo hàm gốc khi mẫu QED có gold. Câu nhập riêng và PubMedQA hiện chưa có điểm chất lượng trực tiếp; giao diện hiển thị “Chưa có”.
 - **Chi tiết token:** xác suất mỗi token đã chọn; top 5 ứng viên và entropy ở bước đầu. Đây là dấu vết giải mã, không phải chuỗi lý giải nội bộ hoặc bằng chứng tính đúng của đáp án.
-- **Thời gian:** đo sinh câu trả lời và xử lý scores; thời gian nạp mô hình hiển thị riêng. Các phép đo cũ trước khi bổ sung scores không phải chuẩn tốc độ cho giao diện mới.
+- **Thời gian:** thanh thông tin hiển thị thời gian xử lý engine (`response_seconds`) và số token đầu vào/đầu ra của từng nhánh. Thời gian này gồm nạp mô hình nếu cần, sinh hai câu trả lời và xử lý scores, không gồm chờ hàng đợi hoặc vẽ giao diện trên trình duyệt. Các thẻ CE/ULD có thời gian sinh và phân tích riêng từng nhánh. Các phép đo cũ trước khi bổ sung scores không phải chuẩn tốc độ cho giao diện mới.
 
 `demo_generation.py` dùng cùng prompt, EOS, giới hạn token và cấu hình greedy như `ckp_uld.modeling.generate_batch`, bổ sung `output_scores=True`. Đã kiểm tra hai đường sinh trả cùng prediction, generated_tokens và hit_length_limit trên cả QED/PubMedQA. Không thay đổi mã huấn luyện, checkpoint hoặc kết quả thực nghiệm.
 
@@ -49,7 +55,9 @@ Demo nạp một backbone GPT-2 và chuyển giữa bốn adapter bằng PEFT. T
 
 Engine đã được kiểm tra với QED/PubMedQA và ngữ cảnh nhập mới. Log mỗi lượt ở `evidence/live_demo_history.jsonl` có timestamp, checkpoint step, thời gian và nội dung sinh.
 
-Engine lưu Token F1/Exact Match trong log nếu QED có gold; web chỉ hiển thị câu trả lời. Demo không tính lại BERTScore trực tiếp; BERTScore gốc vẫn nằm trong output Kaggle. Điểm BERTScore không thay thế đánh giá tính đúng y khoa.
+Kiểm tra độ ổn định của phiên bản hiện tại được ghi tại `evidence/demo_robustness_validation.json`: xóa kết quả cũ, khóa/mở lại điều khiển, đầu vào rỗng, chọn/xóa/nạp lại mẫu và khôi phục sau lỗi. Chạy kiểm thử bằng `.venv/Scripts/python.exe -m unittest discover -s tests -v`; kiểm tra tính toàn vẹn dữ liệu và mã thực nghiệm bằng `.venv/Scripts/python.exe verify_project.py`.
+
+Engine lưu Token F1/Exact Match trong log nếu QED có gold; web hiển thị các điểm này cùng câu trả lời, xác suất token và phần đối chiếu căn cứ. Câu nhập riêng không có gold được ghi “Chưa có” ở điểm chất lượng. Demo không tính lại BERTScore trực tiếp; BERTScore gốc vẫn nằm trong output Kaggle. Điểm BERTScore không thay thế đánh giá tính đúng y khoa.
 
 ## Chạy bằng terminal
 
@@ -71,7 +79,7 @@ Project ZIP chứa source, metadata và adapter đã chọn; không chứa `.ven
 
 Nếu cần tải lại adapter, cài Kaggle CLI và dùng tài khoản có quyền đọc notebook rồi chạy `download_demo_checkpoints.py`. Script không nhúng API key; tuyệt đối không đưa thông tin đăng nhập Kaggle vào repo.
 
-`requirements-demo-lock.txt` ghi phiên bản môi trường đã chạy. `requirements-demo.txt` là bộ yêu cầu cài đặt cho demo. Mã thực nghiệm huấn luyện gốc và các số liệu báo cáo không bị thay đổi bởi demo CPU này.
+`requirements-demo-lock.txt` ghi phiên bản môi trường đã chạy. `requirements-demo.txt` cố định Gradio 6.17.3 đã kiểm tra để khớp API giao diện hiện tại; không dùng Gradio 5 với mã demo này. Mã thực nghiệm huấn luyện gốc và các số liệu báo cáo không bị thay đổi bởi demo CPU này.
 
 Kiểm chứng giao diện có scores: `evidence/scored_demo_validation.json`. Mã giao diện và thẻ kết quả: `demo_ui.py`; không thêm thư viện mới.
 
