@@ -1,8 +1,8 @@
 # Giải thích chi tiết slide ULD, nhóm 02
 
-Bản hiện tại có **16 slide chính cho 10 phút** và **8 slide dự phòng ẩn (17–24)**. Các phần giải thích dài dưới đây dùng để chuẩn bị hoặc trả lời Q&A, không đọc nguyên văn trên sân khấu. Thời lượng trong bảng là nhịp luyện tập, chưa phải thời gian thuyết trình được đo.
+Bản hiện tại có **16 slide chính cho 10 phút** và **8 slide dự phòng ẩn (17–24)**. Nội dung dài dưới đây dùng để chuẩn bị hoặc trả lời Q&A, không đọc nguyên văn khi trình bày. Thời lượng là nhịp luyện tập đề xuất, chưa phải số đo thuyết trình.
 
-Phân công trình bày dưới đây là đề xuất, không xác nhận lịch sử đóng góp. Đỗ Chánh Hiếu (102220016) trình bày slide 1–7, Nguyễn Hữu Tâm (102220040) trình bày slide 8–16. Mỗi thành viên cần chủ động giải thích phần việc thực tế mình đã làm.
+Đỗ Chánh Hiếu (102220016) trình bày đề xuất slide 1–7. Nguyễn Hữu Tâm (102220040) trình bày đề xuất slide 8–16. Phân công trình bày không xác nhận lịch sử đóng góp. Mỗi người cần trả lời đúng phần việc thực tế mình làm.
 
 | Slide | Nội dung | Thời gian |
 |---|---|---|
@@ -23,15 +23,23 @@ Phân công trình bày dưới đây là đề xuất, không xác nhận lịc
 | 15 | Demo suy luận trên checkpoint thật | 9:00–9:30 |
 | 16 | Kết luận | 9:30–10:00 |
 
-## Kiến thức nền để đọc các slide
+## Kiến thức nền
 
-**Tokenizer** chia văn bản thành các token và gán ID. Một token có thể là cả từ, một phần từ hoặc dấu câu. **Logits** là điểm số mô hình sinh trước softmax. **Softmax** đổi chúng thành phân phối xác suất có tổng bằng 1.
+**Tokenizer** chia văn bản thành token và gán ID. Một token có thể là cả từ, một phần từ hoặc dấu câu. **Logits** là điểm số trước softmax. **Softmax** đổi chúng thành phân phối xác suất có tổng bằng 1.
 
-**Teacher** là mô hình cung cấp đáp án hoặc tín hiệu phân phối trong huấn luyện. **Student** là mô hình học từ các tín hiệu đó. **LoRA/QLoRA** giới hạn phần tham số được cập nhật để giảm tài nguyên cần dùng. Trong project này, kiến thức đi vào adapter student qua tối ưu loss, không phải sao chép trọng số Qwen vào GPT-2.
+**Teacher** cung cấp đáp án hoặc tín hiệu phân phối trong huấn luyện. **Student** học từ các tín hiệu đó. **LoRA/QLoRA** giới hạn phần tham số cập nhật để giảm tài nguyên. Kiến thức đi vào adapter student qua tối ưu loss, không phải sao chép trọng số Qwen vào GPT-2.
 
-**Train** dùng để cập nhật tham số, **validation** dùng để chọn mô hình/cấu hình, **test** dùng để đánh giá sau lựa chọn. **Seed** điều khiển ngẫu nhiên. Một seed chưa phản ánh biến thiên của nhiều lần huấn luyện.
+**Train** dùng cập nhật tham số, **validation** dùng chọn mô hình/cấu hình, **test** dùng đánh giá sau lựa chọn. **Seed** điều khiển ngẫu nhiên. Một seed chưa phản ánh biến thiên của nhiều lần huấn luyện.
 
-**CE** hướng xác suất về token đích. **ULD theo hạng** so các xác suất sau sort và padding. ULD mất danh tính token, nên project kết hợp CE với ULD. Các ví dụ xác suất ở slide 3–4 là giả lập có gắn nhãn, không phải số đo của checkpoint.
+**CE** hướng xác suất về token đích. **ULD theo hạng** so các xác suất sau sort và padding, bỏ danh tính token. Project kết hợp CE với ULD. Các số ở slide 3–4 là giả lập có gắn nhãn, không phải số đo checkpoint.
+
+**ROUGE-L F1 × 100** đo mức trùng khớp chuỗi con chung dài nhất theo thứ tự từ giữa đáp án và tham chiếu. F1 kết hợp precision và recall. Ví dụ giả lập: gold “Paris is the capital of France” có 6 từ, đáp án “Paris is France” có 3 từ, chuỗi chung dài nhất có 3 từ. Precision=1, recall=0,5 nên F1≈0,667, tức 66,7 điểm. Chấm điểm này chưa xác nhận câu trả lời có đúng quan hệ ngữ nghĩa hoặc y khoa hay không.
+
+## Cách đọc kết quả hiện tại
+
+QED dùng Token F1. PubMedQA trong bảng chính dùng ROUGE-L F1 × 100: CE 23,790, ULD 24,051, delta +0,261 với CI95% [−0,045;0,563]. CI chứa 0 nên chưa đủ bằng chứng cải thiện dương theo phép bootstrap này.
+
+Checkpoint PubMedQA vẫn chọn bằng BERTScore validation của lượt gốc. Báo cáo ROUGE-L trên cùng dự đoán không chọn lại checkpoint, không sinh lại test và không phải train mới. BERTScore còn là chỉ số phụ. Delta trong cell 9/demo_cases.jsonl vẫn là BERTScore, không được đổi nhãn thành ROUGE-L.
 
 ## Slide 1: Câu hỏi nghiên cứu và phạm vi tái lập
 
@@ -44,7 +52,7 @@ Nêu cặp Qwen2.5-3B-Instruct và GPT-2 Medium. Teacher là mô hình sinh đá
 Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 
 ## Slide 2: Teacher truyền kiến thức cho student thế nào?
 
@@ -58,7 +66,7 @@ CE only đã học kiến thức teacher qua văn bản đáp án. CE + ULD nh�
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 
 ## Slide 3: CE: học tạo ra đáp án mẫu
@@ -73,7 +81,7 @@ Trong thí nghiệm nhóm, teacher sinh văn bản đích. Teacher trả lời s
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 
 ## Slide 4: ULD: học thêm cách phân bố xác suất
@@ -88,7 +96,7 @@ Loss nhóm = CE + 0,5 × rank L1. Lambda là hệ số, không phải tỷ lệ 
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 
 ## Slide 5: Khác tokenizer làm KL theo ID không phù hợp
@@ -118,7 +126,7 @@ Khi trả lời vì sao cần CE, nhắc lại sort làm mất danh tính token.
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 
 ## Slide 7: Thiết lập thực nghiệm
@@ -129,45 +137,52 @@ Nhịp đề xuất: **3:40–4:25**, 45 giây. Người trình bày đề xuấ
 
 Log split PubMedQA ban đầu ghi 10.000 mẫu công bố và 0 PQA-U. Sau lượt sinh đầu có 9.961 đáp án hợp lệ, code bù 39 để đủ 10.000. Code ưu tiên reserve published trước PQA-U, nhưng chưa có manifest đáp án train cuối để xác minh nguồn 39 mẫu theo ID. Không khẳng định 39 mẫu là PQA-U.
 
-Teacher QLoRA r=8 học hai epoch, student LoRA r=16 học năm epoch, global batch hiệu dụng 64, learning rate teacher/student 1e−4/4e−5, λ=0,5, seed 42. QED seq/answer cap 384/24 và PubMedQA 512/96. Thay đổi thiết lập nhằm chạy trên hai T4.
+Teacher QLoRA r=8 học hai epoch, student LoRA r=16 học năm epoch, global batch hiệu dụng 64, learning rate teacher/student 1e−4/4e−5, λ=0,5, seed 42. QED seq/answer cap 384/24 và PubMedQA 512/96. Cấu hình chạy trên hai T4.
 
-QED chấm Token F1. PubMedQA dùng BERTScore F1 × 100, RoBERTa-base layer 10, IDF=False, rescale=False. Không đọc toàn bộ cấu hình trên slide, ưu tiên những gì ảnh hưởng khả năng so paper.
+Metric báo cáo hiện tại là Token F1 cho QED và ROUGE-L F1 × 100 cho PubMedQA, với rouge_score và use_stemmer=True. ROUGE-L đo trùng khớp chuỗi con chung dài nhất theo thứ tự từ, không xác nhận đúng ngữ nghĩa hay y khoa.
+
+Lựa chọn checkpoint PubMedQA vẫn theo BERTScore validation trong lượt chạy gốc. Đổi metric báo cáo sang ROUGE-L không chọn lại checkpoint, không sinh lại đáp án và không phải lượt train mới. BERTScore RoBERTa-base layer 10, IDF=False, rescale=False vẫn là chỉ số phụ được lưu.
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
-- Log evidence/cell_5.txt; ckp_uld/pipeline.py và data.py, logic synthetic_distillation/bổ sung reserve.
+- Log evidence/cell_5.txt; ckp_uld/experiment.py và data.py, logic lock_teacher_answers và logic bổ sung reserve.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 8: Kết quả đánh giá trên tập test
 
 Nhịp đề xuất: **4:25–5:10**, 45 giây. Người trình bày đề xuất: Nguyễn Hữu Tâm.
 
-Chỉ so trong từng cột metric. QED: CE 54,38 và ULD 55,56, teacher QLoRA 74,60. PubMedQA: CE 88,91 và ULD 88,99, teacher QLoRA 89,66. Teacher QLoRA là nguồn chưng cất được validation chọn.
+Chỉ so trong từng cột metric. QED: CE 54,38 và ULD 55,56, teacher QLoRA 74,60. PubMedQA ROUGE-L: teacher base 23,128, teacher QLoRA 27,591, CE 23,790 và ULD 24,051 trên 500 câu test.
 
-Trong cấu hình BERTScore hiện tại, các điểm quan sát tập trung quanh 88–90. Chưa làm ablation rescaling nên không quy nguyên nhân nén dải điểm cho riêng rescale=False.
+Những số ROUGE-L đã có trong các scored.jsonl của cùng đầu ra và checkpoint. Notebook cập nhật chỉ đưa ROUGE-L lên bảng báo cáo, không tạo thêm một lượt huấn luyện hoặc thay trọng số.
 
-GPT-2 + ULD 88,99 cao hơn Qwen Base 88,13 trên BERTScore của 500 câu test này. Điều đó chưa xác nhận GPT-2 có năng lực y khoa tổng quát cao hơn Qwen và chưa thay thế đánh giá tính đúng của quan hệ trong abstract.
+Student ULD có ROUGE-L cao hơn student CE trung bình 0,261 điểm, nhưng mức tăng có CI chứa 0 ở slide sau. Chưa kết luận ULD cải thiện rõ trên PubMedQA. Không lấy kết quả trùng từ để xác nhận đáp án y khoa đúng.
 
 Nguồn để kiểm tra:
 
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 - PubMedQA evaluation/summary.json, metric_settings: roberta-base_L10_no-idf, rescale=False, F1 × 100.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 9: Chênh lệch khi bổ sung ULD
 
 Nhịp đề xuất: **5:10–5:45**, 35 giây. Người trình bày đề xuất: Nguyễn Hữu Tâm.
 
-Ghép dự đoán CE/ULD theo cùng ID câu hỏi test rồi bootstrap theo cặp 1.000 lần. QED tăng +1,181 điểm, CI95% [0,521; 1,857]. PubMedQA tăng +0,072 điểm, CI95% [0,003; 0,149]. Delta tính trước khi làm tròn nên không bắt buộc bằng phép trừ hai số đã làm tròn trên slide trước.
+Ghép dự đoán CE/ULD theo cùng ID câu hỏi test rồi bootstrap theo cặp 1.000 lần, seed 42. QED tăng +1,181 điểm Token F1, CI95% [0,521;1,857]. PubMedQA tăng +0,261 điểm ROUGE-L F1, CI95% [−0,045;0,563]. Delta tính trước khi làm tròn.
 
-Cả hai khoảng đều ở phía dương trong lượt seed 42. Cận dưới PubMedQA rất gần 0 và độ lớn mức tăng nhỏ. Hai thước đo khác nhau nên không so +1,181 và +0,072 như cùng đơn vị đo chất lượng.
+CI QED nằm hoàn toàn phía dương. CI ROUGE-L của PubMedQA chứa 0, nên chưa đủ bằng chứng cho mức cải thiện dương theo phép bootstrap này. Mức tăng trung bình dương không đồng nghĩa hiệu quả chắc chắn dương.
 
-Bootstrap này phản ánh biến thiên khi lấy lại các câu hỏi test từ cùng lượt huấn luyện. Nó chưa đo độ ổn định qua nhiều seed hoặc nhiều lần train.
+Hai biểu đồ dùng thang riêng vì Token F1 và ROUGE-L là hai phép chấm khác nhau. Bootstrap phản ánh lấy lại câu hỏi test trong một seed, chưa đo biến thiên giữa các lần train.
+
+BERTScore phụ vẫn có delta +0,0717 và CI khoảng [0,0031;0,1485], nhưng kết luận theo metric báo cáo chính hiện tại phải dùng ROUGE-L với CI chứa 0. Không chuyển nguyên kết luận BERTScore sang ROUGE-L.
 
 Nguồn để kiểm tra:
 
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 - Mã bootstrap trong ckp_uld/evaluation.py; paired predictions và evaluation/summary.json.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 10: Diễn biến loss trên dữ liệu huấn luyện
 
@@ -188,16 +203,19 @@ Nguồn để kiểm tra:
 
 Nhịp đề xuất: **6:20–7:05**, 45 giây. Người trình bày đề xuất: Nguyễn Hữu Tâm.
 
-Ca Beijing/Peking: CE trả People’s Republic of China, chọn nhầm thực thể trong ngữ cảnh. ULD trả Peking, khớp gold, tăng 100 điểm Token F1 ở câu này. ID 595996307760943345.
+Ca Beijing/Peking: CE trả People’s Republic of China, chọn nhầm thực thể trong ngữ cảnh. ULD trả Peking khớp gold, tăng 100 điểm Token F1 ở câu này. ID 595996307760943345.
 
 Ca tác giả I Can Only Imagine: CE trả Bart Millard khớp gold, ULD trả Christian rock band MercyMe, chọn tên ban nhạc thay vì người viết. ID -3259277719781782681. Dùng cả ca tốt và ca sai để tránh coi distillation là luôn có lợi.
 
-Ca PubMedQA PMID 18540901 có BERTScore của ULD tăng 6,07 nhưng câu TTN is a risk factor for ADRB2 gene mutations vẫn cần kiểm quan hệ với abstract và gold. Không kết luận đúng y khoa chỉ từ điểm tương đồng cao. Các ca đã chọn không ước lượng tỷ lệ thắng toàn test.
+Ca PubMedQA PMID 18540901 có ROUGE-L của ULD tăng +8,070 điểm so với CE khi đối chiếu trực tiếp scored.jsonl. Câu TTN is a risk factor for ADRB2 gene mutations vẫn cần kiểm tra quan hệ với abstract và gold. Trùng chuỗi từ cao chưa chứng minh đúng y khoa.
+
+Giá trị delta +6,073 trong demo_cases.jsonl và cell 9 vẫn là BERTScore phụ. Slide này dùng delta ROUGE-L +8,070 tính từ đúng ID, không đổi nhãn của delta đã lưu. Các ca minh họa không đại diện cho tỷ lệ thắng toàn test.
 
 Nguồn để kiểm tra:
 
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 - evaluation/demo_cases.jsonl, QED IDs 595996307760943345 và -3259277719781782681; PubMedQA PMID 18540901.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 12: Chi phí huấn luyện hai nhánh student
 
@@ -222,15 +240,16 @@ Bảng 2 paper: trung bình QED CE 49,34 lên ULD 51,77, tăng 2,43 điểm. Nh�
 
 Nhóm thay teacher Llama/Mistral bằng Qwen2.5, dùng GPT-2 Medium, thích nghi teacher QLoRA, học student bằng LoRA, đổi lambda, batch, scheduler và giới hạn dữ liệu. Mỗi thay đổi có thể ảnh hưởng kết quả, chưa có ablation để gán nguyên nhân riêng.
 
-PubMedQA paper khoảng 28,67 lên 30,06 trong Bảng 2, nhóm khoảng 88,91 lên 88,99 theo metric cài đặt riêng. Cần đồng nhất metric và protocol trước khi trừ hoặc so điểm tuyệt đối. Các bảng chi tiết ở dự phòng 21–24.
+PubMedQA trong paper dùng BERTScore, còn bảng báo cáo hiện tại của nhóm dùng ROUGE-L F1 × 100. Hai phép chấm khác nhau, không trừ hoặc so trực tiếp mức điểm giữa hai nghiên cứu. Checkpoint PubMedQA của nhóm vẫn được chọn bằng BERTScore validation gốc.
 
-Kết luận phù hợp đề thi: tái lập một phần phép đối chứng CE với ULD dưới tài nguyên nhóm, báo cáo kết quả và giải thích những khác biệt có bằng chứng hoặc giả thuyết rõ ràng.
+Kết luận phù hợp đề thi: tái lập một phần phép đối chứng CE với ULD dưới tài nguyên nhóm. QED có bằng chứng tăng điểm trong seed 42, PubMedQA ROUGE-L mới cho mức tăng trung bình nhỏ với CI chứa 0.
 
 Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 - Paper, Bảng 2 trang 8 và Phụ lục G về training settings.
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 14: Ưu điểm và giới hạn của project
 
@@ -238,51 +257,58 @@ Nhịp đề xuất: **8:25–9:00**, 35 giây. Người trình bày đề xuấ
 
 Điểm mạnh là hai nhánh chia sẻ dữ liệu teacher và lịch học, có log/dự đoán/checkpoint để kiểm tra, cùng một demo sinh mới trên CPU. Kiểm tra source_bundle xác nhận các module source khớp bản notebook đã lưu.
 
-Giới hạn chính là một seed, chưa ablation lambda hoặc căn chỉnh token, ULD tốn thêm thời gian và rank loss mất danh tính token. Còn thiếu synthetic train manifest/optimizer state để kiểm tra lại đầy đủ toàn bộ quá trình từ đầu; riêng 39 mẫu bù PubMedQA chưa xác minh nguồn bằng ID.
+Giới hạn chính là một seed, chưa ablation lambda hoặc căn chỉnh token, ULD tốn thêm thời gian và rank loss mất danh tính token. ROUGE-L PubMedQA có CI chứa 0. Còn thiếu manifest đáp án train để xác minh nguồn 39 mẫu bù theo ID.
 
-Ưu tiên tiếp theo là nhiều seed, thống nhất phép chấm với paper, rồi thay từng yếu tố một. Không liệt kê các thí nghiệm chưa chạy như kết quả đã có.
+Đổi metric báo cáo chưa làm thay đổi tiêu chí chọn checkpoint gốc. Cần công bố điều này để người đọc phân biệt hiệu quả theo phép chấm mới với một thí nghiệm lựa chọn mô hình mới.
+
+Ưu tiên tiếp theo là nhiều seed, thống nhất phép chấm với paper rồi thay từng yếu tố một. Không liệt kê các thí nghiệm chưa chạy như kết quả đã có.
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 - verify_project.py; evidence/demo_robustness_validation.json.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 15: Demo suy luận trên checkpoint thật
 
 Nhịp đề xuất: **9:00–9:30**, 30 giây. Người trình bày đề xuất: Nguyễn Hữu Tâm.
 
-Sau phần slide sẽ dành khoảng 90 giây trong slot demo/Q&A để chạy giao diện tại http://127.0.0.1:7860. Chọn Beijing, bấm đúng nút Phân tích câu trả lời, so CE và ULD. Nếu còn thời gian, nạp ca tác giả bài hát để thấy ULD vẫn có thể sai.
+Sau phần slide, dùng giao diện tại http://127.0.0.1:7860. QED có nhãn chuẩn thì chấm Token F1/Exact Match. PubMedQA có thể tự nạp tham chiếu của mẫu hoặc nhập đáp án tham chiếu để chấm cả ROUGE-L và BERTScore cho từng nhánh CE/ULD.
 
-Chỉ hai student adapter chạy trực tiếp trên cùng backbone GPT-2. Teacher adapter không chạy trên giao diện. Input riêng như câu hỏi thủ đô nước Pháp tạo câu trả lời mới và không tự có nhãn chuẩn để chấm F1/EM.
+Đáp án tham chiếu chỉ dùng sau khi hai student đã sinh câu trả lời, không đưa vào prompt và không đổi việc sinh. Với PubMedQA, dùng tham chiếu đầu tiên, ROUGE-L F1 × 100 với use_stemmer=True và BERTScore RoBERTa-base layer10, IDF=False, rescale=False, F1 × 100. Đây là các quy ước phép chấm đã định nghĩa cho thực nghiệm.
 
-Xác suất token là xác suất có điều kiện từ model; trung bình hình học loại EOS, chưa hiệu chỉnh thành xác suất cả đáp án đúng. Phần căn cứ tìm chuỗi từ trong context và đối chiếu nhãn nếu có, chưa phải kiểm chứng ngữ nghĩa hay chuỗi suy nghĩ nội bộ.
+Nếu không có tham chiếu thì chưa đánh giá chất lượng. Khi sửa câu hỏi hoặc ngữ cảnh, demo xóa tham chiếu của mẫu để tránh chấm nhầm nhãn cũ. Với input PubMedQA riêng, chỉ nhập tham chiếu phù hợp nếu muốn xem hai điểm số. Chạy trước một lượt có tham chiếu để nạp mô hình chấm BERTScore trước buổi trình bày.
 
-27 tests đạt. Đã kiểm giao diện với QED, PubMedQA, input tự nhập, lỗi và ngữ cảnh dài. Đây là kiểm tra demo/inference, không phải một lượt huấn luyện GPU mới.
+Chỉ hai student adapter sinh đáp án trên backbone GPT-2. RoBERTa phục vụ BERTScore sau sinh, không phải teacher tạo đáp án. Phần căn cứ đối chiếu từ trong context và nhãn, chưa kiểm chứng ngữ nghĩa. Điểm tương đồng và xác suất token chưa chứng minh đáp án đúng y khoa.
 
 Nguồn để kiểm tra:
 
-- DEMO_README.md; demo_app.py, demo_inference.py, demo_generation.py và demo_explanation.py.
-- evidence/demo_robustness_validation.json; evidence/live_demo_history.jsonl.
+- DEMO_README.md; demo_app.py, demo_inference.py, demo_generation.py, demo_metrics.py và demo_explanation.py.
+- ckp_uld/evaluation.py, các quy ước ROUGE-L và BERTScore; đáp án tham chiếu chỉ chấm sau khi sinh.
+- evidence/live_pubmed_scoring_validation.json, kiểm tra chấm trực tiếp có/không có tham chiếu.
 
 ## Slide 16: Kết luận
 
 Nhịp đề xuất: **9:30–10:00**, 30 giây. Người trình bày đề xuất: Nguyễn Hữu Tâm.
 
-Trả lời câu hỏi nghiên cứu trong phạm vi một lượt seed 42: ULD tăng điểm trung bình trên cả hai bộ, rõ hơn ở QED và nhỏ ở PubMedQA. Cái giá quan sát là thời gian loop khoảng 2,4 lần CE.
+Trả lời câu hỏi nghiên cứu trong phạm vi lượt seed 42: QED tăng +1,181 Token F1 với CI dương. PubMedQA tăng trung bình +0,261 ROUGE-L F1 nhưng CI [−0,045;0,563] chứa 0, nên chưa đủ bằng chứng cho cải thiện dương theo phép chấm này.
 
-Kết quả là tái lập một phần với các thay đổi phù hợp tài nguyên. Nhóm giữ bằng chứng thí nghiệm và phân tích cả ca tăng lẫn giảm. Chưa khẳng định tái lập toàn bộ paper, chưa gán cải thiện cho một nguyên nhân riêng, chưa khái quát sang mọi mô hình hay mọi seed.
+Cái giá quan sát là thời gian loop khoảng 2,4 lần CE. Đây là tái lập một phần với các thay đổi phù hợp tài nguyên, chưa khái quát sang mọi mô hình hoặc mọi seed.
 
-Chuyển sang demo và Q&A. Phân công thuyết trình là đề xuất theo đoạn, mỗi thành viên cần trả lời đúng phần việc thực tế của mình, không dùng phân công trình bày để xác nhận lịch sử đóng góp.
+Báo cáo dùng lại cùng checkpoint và các dự đoán đã lưu. Việc cập nhật ROUGE-L không phải train mới hoặc sinh mới toàn bộ test. BERTScore phụ và tiêu chí chọn checkpoint gốc được giữ riêng để truy vết.
+
+Chuyển sang demo và Q&A. Phân công thuyết trình là đề xuất theo đoạn, mỗi thành viên cần trả lời đúng phần việc thực tế của mình.
 
 Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Slide 17: Dự phòng: Optimal Transport tổng quát
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 OT phân bổ khối lượng xác suất qua một kế hoạch π, thỏa tổng theo hàng/cột bằng hai phân phối biên. Mục tiêu tối thiểu hóa tổng π_ij C_ij. Cần chọn chi phí C cụ thể để xác định bài toán.
 
@@ -295,7 +321,7 @@ Nguồn để kiểm tra:
 
 ## Slide 18: Dự phòng: rank L1 trong bản triển khai
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 Code áp dụng softmax, sort giảm dần theo từng vocabulary, pad 0 cho vector ngắn hơn và tính tổng sai khác tuyệt đối. Sort là O(V log V) cho mỗi vị trí, còn các thao tác sau có chi phí tuyến tính theo V.
 
@@ -306,11 +332,11 @@ Rank L1 giữ thông tin mức tập trung và độ phẳng của phân phối 
 Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 
 ## Slide 19: Dự phòng: ví dụ rank theo hạng
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 Hình là ví dụ số giả lập: sau sort teacher [0,65;0,25;0,10], student [0,55;0,45;0]. Tổng L1 bằng 0,40. Có thể minh họa như hai cột xác suất có chiều cao gần nhau hơn sau huấn luyện.
 
@@ -318,12 +344,12 @@ Các cột cùng hạng không nhất thiết là cùng token. Cùng vector sau 
 
 Nguồn để kiểm tra:
 
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 
 ## Slide 20: Dự phòng: loss PubMedQA
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 Đồ thị loss minibatch của 10.000 đáp án train, 785 optimizer step mỗi nhánh. CE giảm sớm rồi bão hòa, rank L1 giảm sớm và dao động sau đó.
 
@@ -336,7 +362,7 @@ Nguồn để kiểm tra:
 
 ## Slide 21: Dự phòng: cấu hình paper và nhóm
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 Bảng ghi các thay đổi về teacher/student, dữ liệu, thích nghi teacher, lambda, scheduler, batch và tài nguyên. Các thay đổi cùng xảy ra nên chưa tách được đóng góp từng yếu tố.
 
@@ -346,12 +372,12 @@ Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 - Paper trang 7 và Phụ lục G.
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 
 ## Slide 22: Dự phòng: loss paper và code nhóm
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 Paper trình bày tổng CE và tổng sai khác theo hạng, λ=1,5 trong kết quả chính. Code nhóm lấy mean(CE + 0,5 × rank L1), trung bình token trong mẫu rồi trung bình mẫu. CE có EOS, rank L1 không có EOS.
 
@@ -361,11 +387,11 @@ Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 - Paper Eq. 4–5, trang 5–6.
-- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, pipeline.py và common.py. https://github.com/Chanhhieudo102/HTTM
+- Mã triển khai nhóm: project_ULD_nhom02/ckp_uld/modeling.py, data.py, experiment.py và common.py. https://github.com/Chanhhieudo102/HTTM
 
 ## Slide 23: Dự phòng: đối chiếu QED
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
 Các cặp teacher/student trong Bảng 2 đều có mức thay đổi riêng. Trung bình sáu cặp CE 49,34 và ULD 51,77 là phép tóm tắt của paper. Nhóm dùng cặp Qwen/GPT-2 Medium và protocol riêng.
 
@@ -377,30 +403,33 @@ Nguồn để kiểm tra:
 - Paper Bảng 2, trang 8.
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
 
-## Slide 24: Dự phòng: đối chiếu PubMedQA
+## Slide 24: Dự phòng: PubMedQA dùng hai thước đo khác nhau
 
-Dự phòng, chỉ mở khi câu hỏi cần đến.
+Dự phòng, chỉ mở khi Q&A cần đến.
 
-Paper có trung bình CE 28,67 và ULD 30,06 trong Bảng 2. Nhóm có CE 88,9134 và ULD 88,9851 với BERTScore RoBERTa-base layer 10, IDF=False, rescale=False, F1 × 100 trên 500 câu.
+Paper có CE 28,67 và ULD 30,06 theo BERTScore trong Bảng 2. Nhóm hiện báo CE 23,790 và ULD 24,051 theo ROUGE-L F1 × 100. Hai hàng dùng metric khác nhau nên không so điểm tuyệt đối và không lấy hiệu giữa hai nghiên cứu.
 
-Chênh lệch dải điểm có thể chịu ảnh hưởng của cấu hình metric, dữ liệu và generation. Chưa có thí nghiệm đồng nhất để xác định riêng nguyên nhân. Không trừ/xếp hạng các điểm tuyệt đối giữa hai nghiên cứu.
+ROUGE-L của nhóm dùng rouge_score, use_stemmer=True trên 500 câu. Delta +0,26053 điểm, CI95% [−0,04468;0,56262] từ 1.000 bootstrap paired theo câu test, seed 42. CI chứa 0 nên chưa đủ bằng chứng cho cải thiện dương.
 
-CI95% của delta nhóm [0,0031;0,1485] là bootstrap theo câu test trong một seed. BERTScore không thay thế kiểm tra tính đúng y khoa. Hướng tiếp theo là thống nhất metric, chạy nhiều seed và ablation từng thay đổi.
+Checkpoint PubMedQA vẫn được lựa chọn bằng BERTScore validation của lượt gốc. Không chọn lại checkpoint hoặc train lại khi đổi bảng báo cáo. BERTScore phụ vẫn là CE 88,9134 và ULD 88,9851, delta +0,0717, CI [0,0031;0,1485] trong cấu hình RoBERTa-base layer 10, IDF=False, rescale=False.
+
+Cell 9 và demo_cases.jsonl vẫn có delta BERTScore phụ. Muốn báo một ca theo ROUGE-L phải lấy đúng scored.jsonl theo ID. Không gọi trùng từ hoặc điểm tương đồng là kiểm chứng y khoa.
 
 Nguồn để kiểm tra:
 
 - Boizard et al., Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs, TMLR 2025. https://arxiv.org/abs/2402.12030v3
 - Paper Bảng 2, trang 8.
 - Notebook experiment_with_outputs.ipynb và checkpoints/kaggle_output/CKP_ULD_runs/; evaluation/summary.json, students/*/result.json và dự đoán test.
+- Notebook commit 155a168, cell 6; evidence/evaluation_update_validation.json, thống kê lại từ scored.jsonl, bootstrap paired 1.000 lần, seed 42.
 
 ## Demo và Q&A trong 5 phút
 
-Dành khoảng 90 giây chạy demo, giữ khoảng 210 giây cho câu hỏi. Trước buổi trình bày cần chạy một lượt nạp model để tránh đưa thời gian cold start vào nhịp demo.
+Dành khoảng 90 giây chạy demo, giữ khoảng 210 giây cho câu hỏi. Chạy trước một lượt để nạp model.
 
 1. Mở http://127.0.0.1:7860 hoặc chạy `start_demo.bat`.
-2. Chọn mẫu QED Beijing, bấm **Phân tích câu trả lời**. Đọc CE và ULD, đối chiếu đáp án Peking.
-3. Mở phần token, chỉ một token có xác suất thấp/cao và top-5 bước đầu. Phân biệt xác suất token với xác suất đáp án đúng.
-4. Nếu còn thời gian, chọn ca tác giả I Can Only Imagine để cho thấy ULD có thể sai. Có thể dùng input mới về thủ đô Pháp với ngữ cảnh Paris để chứng minh sinh mới.
-5. Nếu dùng PubMedQA, giữ kết luận ở mức tương đồng văn bản; không nhận định y khoa từ điểm token hay BERTScore.
+2. Chọn mẫu QED Beijing, bấm **Phân tích câu trả lời**. Đọc CE và ULD rồi đối chiếu đáp án Peking.
+3. Mở phần token, chỉ một xác suất và top-5 bước đầu. Phân biệt xác suất token với xác suất đáp án đúng.
+4. Nếu còn thời gian, chọn ca tác giả I Can Only Imagine để thấy ULD có thể sai. Có thể nhập câu mới về thủ đô Pháp với ngữ cảnh Paris để chứng minh sinh mới.
+5. Với PubMedQA, dùng tham chiếu của mẫu hoặc nhập tham chiếu phù hợp để chấm ROUGE-L/BERTScore sau sinh cho cả CE/ULD. Không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không đưa vào prompt; căn cứ và tương đồng văn bản chưa phải kiểm chứng y khoa.
 
-`demo.py` chỉ đọc bằng chứng lưu. Giao diện suy luận trực tiếp là `demo_app.py`. Nếu có sự cố runtime, nói rõ demo trực tiếp chưa chạy được và dùng bằng chứng lưu như phương án dự phòng, không gọi kết quả lưu là lượt sinh mới.
+`demo.py` chỉ đọc bằng chứng lưu. Giao diện inference là `demo_app.py`. Nếu có sự cố và dùng kết quả lưu, nói rõ đó là bằng chứng của lượt trước, không gọi là sinh mới.

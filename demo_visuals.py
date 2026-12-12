@@ -29,15 +29,17 @@ def live_charts(result):
     methods = ['raw_text', 'uld']
     charts = []
     if result['scores']:
-        charts.append(bars('Token F1 trên câu vừa sinh',
-                           [(NAMES[m], result['scores'][m]['token_f1']) for m in methods], 100))
+        metrics = [('token_f1', 'Token F1')] if result['dataset']=='qed' else [('rouge_l','ROUGE-L'), ('bertscore_f1','BERTScore')]
+        for key,label in metrics:
+            charts.append(bars(label+' trên câu vừa sinh',
+                               [(NAMES[m], result['scores'][m][key]) for m in methods], 100))
     charts.append(bars('Thời gian sinh trong lượt chạy hiện tại',
                        [(NAMES[m], result['generation_seconds'][m]) for m in methods], unit='giây'))
     charts.append(bars('Độ dài câu trả lời',
                        [(NAMES[m], result['outputs'][m]['generated_tokens']) for m in methods], unit='token'))
     note = 'Thời gian nạp mô hình không nằm trong biểu đồ. Độ dài và tốc độ không đo chất lượng câu trả lời.'
     if not result['scores']:
-        note += ' Không có điểm chất lượng trực tiếp cho câu nhập riêng hoặc PubMedQA.'
+        note += ' Chưa có điểm chất lượng; cần đáp án chuẩn và bộ chấm khả dụng.'
     return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">' + \
         ''.join(charts) + '</div><p>' + note + '</p>'
 
@@ -52,10 +54,15 @@ def paired_deltas(ce_rows, uld_rows, metric):
 
 def experiment_charts(data, dataset):
     summary = data.summaries[dataset]
-    primary = summary['primary_metric']
-    secondary = summary['secondary_metric']
+    # Reporting changed in notebook 155a168; historical selection metadata stays intact.
+    primary = 'rouge_l' if dataset == 'pubmedqa' else summary['primary_metric']
+    secondary = 'bertscore_f1' if dataset == 'pubmedqa' else summary['secondary_metric']
+    labels = {'token_f1': 'Token F1', 'exact_match': 'Exact Match',
+              'rouge_l': 'ROUGE-L F1 × 100', 'bertscore_f1': 'BERTScore F1 × 100'}
+    secondary_label = 'metric phụ (bản đánh giá cũ)' if dataset == 'pubmedqa' else 'metric phụ'
     models = list(NAMES)
-    charts = [bars(f'{dataset.upper()} — {metric} (0–100)',
+    charts = [bars(f'{dataset.upper()} — {labels[metric]} — '
+                   f'{"metric báo cáo" if metric == primary else secondary_label} (0–100)',
                    [(NAMES[m], summary['metrics'][m][metric]) for m in models], 100)
               for metric in [primary, secondary]]
     run = data.runs[dataset]
@@ -64,17 +71,36 @@ def experiment_charts(data, dataset):
     wins = sum(d > 1e-8 for d in deltas)
     losses = sum(d < -1e-8 for d in deltas)
     ties = len(deltas) - wins - losses
-    charts.append(bars('So sánh từng mẫu test theo metric chính',
+    charts.append(bars(f'So sánh từng mẫu test theo {labels[primary]}',
                        [('ULD tăng điểm', wins), ('Đồng điểm (sai số ≤ 1e-8)', ties),
                         ('ULD giảm điểm', losses)], len(deltas), 'mẫu'))
     delta = summary['delta_uld'][primary]
-    low, high = summary['paired_bootstrap_95ci_primary']
-    note = (f'<p><b>Δ ULD − CE = {delta:+.4f} điểm</b> · Khoảng bootstrap 95% '
-            f'[{low:+.4f}; {high:+.4f}] · {len(deltas):,} mẫu test · seed 42.</p>'
+    if dataset == 'pubmedqa':
+        report = json.loads((ROOT/'evidence/evaluation_update_validation.json').read_text(encoding='utf-8'))['datasets'][dataset]
+        if (report['reporting_metric_latest_notebook_cell_6'] != primary or
+                report['n'] != len(deltas) or
+                not math.isclose(report['delta_uld_minus_ce'][primary], delta, abs_tol=1e-9) or
+                any(not math.isclose(report['means'][model][primary],
+                                     summary['metrics'][model][primary], abs_tol=1e-9)
+                    for model in models)):
+            raise ValueError('Bằng chứng ROUGE-L không khớp output đánh giá đang đọc.')
+        low, high = report['paired_bootstrap_95ci'][primary]
+    else:
+        low, high = summary['paired_bootstrap_95ci_primary']
+    note = (f'<p><b>{labels[primary]}: Δ ULD − CE = {delta:+.3f} điểm</b> · Khoảng bootstrap 95% '
+            f'[{low:+.3f}; {high:+.3f}] · {len(deltas):,} mẫu test · 1.000 lần bootstrap, seed 42.</p>'
             '<p>Đây là kết quả đã lưu từ Kaggle, không phải điểm suy luận vừa chạy. '
             'Khoảng bootstrap phản ánh biến thiên trên tập test; chưa đánh giá biến thiên qua nhiều seed huấn luyện.</p>')
     if dataset == 'pubmedqa':
-        note += '<p>BERTScore: roberta-base, layer 10, không IDF, không rescale, F1 × 100. Điểm tương đồng không xác nhận tính đúng y khoa.</p>'
+        legacy_low, legacy_high = summary['paired_bootstrap_95ci_primary']
+        note += ('<p><b>CI ROUGE-L chứa 0:</b> điểm trung bình tăng nhẹ nhưng chưa đủ bằng chứng '
+                 'kết luận ULD cải thiện ổn định theo metric báo cáo này. ROUGE-L dùng rouge-score 0.1.2, '
+                 'stemming, F1 × 100; notebook cập nhật không đổi checkpoint hay chạy lại huấn luyện.</p>'
+                 f'<p>BERTScore là metric phụ từ bản đánh giá cũ: Δ {summary["delta_uld"][secondary]:+.3f}, '
+                 f'CI 95% [{legacy_low:+.3f}; {legacy_high:+.3f}]. '
+                 'roberta-base, layer 10, không IDF, không rescale, F1 × 100. '
+                 'summary.json gốc và metric chọn checkpoint vẫn ghi bertscore_f1. '
+                 'Không dùng CI BERTScore để kết luận về ROUGE-L. Điểm tương đồng không xác nhận tính đúng y khoa.</p>')
     chart_html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">' + ''.join(charts) + '</div>'
     image = ROOT/'evidence'/('cell8_1.png' if dataset == 'qed' else 'cell8_3.png')
     return chart_html + note, str(image)

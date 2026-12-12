@@ -45,10 +45,16 @@ def answer_card(result, method):
     probability = output['mean_token_probability']
     display = f'{probability*100:.1f}%' if probability is not None else '—'
     score = result['scores'][method] if result['scores'] else None
+    missing_score = ('Chấm điểm gặp lỗi' if result.get('score_error') and result['references']
+                     else 'Chưa có điểm' if result['references'] else 'Chưa có đáp án chuẩn')
     tiles = metric('Xác suất token TB (hình học)', display)
     tiles += metric('Thời gian sinh + phân tích', f"{result['generation_seconds'][method]:.2f} s")
-    tiles += metric('Token F1 / 100', f"{score['token_f1']:.1f}" if score else 'Chưa có')
-    tiles += metric('Exact Match / 100', f"{score['exact_match']:.0f}" if score else 'Chưa có')
+    if result['dataset'] == 'qed':
+        tiles += metric('Token F1 / 100', f"{score['token_f1']:.1f}" if score else missing_score)
+        tiles += metric('Exact Match / 100', f"{score['exact_match']:.0f}" if score else missing_score)
+    else:
+        tiles += metric('ROUGE-L F1 × 100', f"{score['rouge_l']:.3f}" if score else missing_score)
+        tiles += metric('BERTScore F1 × 100 (phụ)', f"{score['bertscore_f1']:.3f}" if score else missing_score)
     note = 'Đã đạt giới hạn sinh; câu trả lời có thể chưa hoàn tất.' if output['hit_length_limit'] else f"{output['generated_tokens']} token sinh ra (gồm token kết thúc nếu có)."
     return (f'<article class="result-card" style="--accent:{color}"><h2>{title}</h2>'
             f'<div class="answer">{escape(output["prediction"]) or "(Câu trả lời rỗng)"}</div>'
@@ -85,9 +91,11 @@ def render_result(result):
              f'<span>Đầu ra CE: {result["outputs"]["raw_text"]["generated_tokens"]} token</span>'
              f'<span>Đầu ra ULD: {result["outputs"]["uld"]["generated_tokens"]} token</span></div>')
     refs = ' | '.join(result['references'])
-    note = ('Đáp án tham chiếu: ' + escape(refs)) if refs else 'Đầu vào này chưa có đáp án tham chiếu để chấm điểm chất lượng.'
+    note = ('Đáp án chuẩn để chấm điểm: ' + escape(refs)) if refs else 'Chưa có đáp án chuẩn để chấm điểm chất lượng cho đầu vào này.'
     if result['dataset'] == 'pubmedqa':
-        note += ' Demo chưa tính BERTScore trực tiếp cho PubMedQA.'
+        note += ' ROUGE-L đo trùng khớp theo thứ tự từ; BERTScore đo tương đồng văn bản. Các điểm này không xác nhận tính đúng y khoa.'
+    if result.get('score_error'):
+        note += '<p><b>Đã tạo câu trả lời; chấm điểm gặp lỗi.</b> ' + escape(result['score_error']) + '</p>'
     note += ' Xác suất token TB không phải xác suất câu trả lời đúng; hai mô hình có thể tự tin khi trả lời sai.'
     if result.get('context_truncated'):
         note += ('<p><b>Ngữ cảnh dài đã được rút gọn để vừa giới hạn mô hình.</b> '

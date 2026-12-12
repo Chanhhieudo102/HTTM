@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-12-12T09:43:33.215549+00:00",
+  "notebook_commit": "155a168",
+  "report_pages": 14,
+  "native_equations": 7,
+  "tables": 6,
+  "figures": 2,
+  "changed_docx_parts": [
+    "word/document.xml"
+  ],
+  "template_geometry_styles_preserved": true,
+  "visual_review_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "reporting_metrics": {
+    "qed": "token_f1",
+    "pubmedqa": "rouge_l"
+  },
+  "checkpoint_selection_metric_pubmedqa": "bertscore_f1",
+  "checkpoint_hashes_verified_unchanged": 12,
+  "training_rerun": false,
+  "new_full_test_generation": false,
+  "source_evaluation_validation_sha256": "ec52e3f5b2eb8462f511ad39913f48ed607511b6a6c1f239e87f1abcd449477c",
+  "docx_sha256": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
+  "pdf_sha256": "1102fdddf7a698fa13afd1970ea3ba5baf8dda6d8769ad4d3ec051ca60224a29",
+  "pubmedqa": [
+    -0.044677977998149085,
+    0.5626212752500049
+  ],
+  "presentation_sha256": "73f55aa597c2899f471e0f1c4d94f280784f9b93185f86420c2e72d42c39e9ee",
+  "presentation_slides": 24,
+  "presentation_main": 16,
+  "presentation_hidden": 8,
+  "presentation_validation": "slides_live_metrics_update_validation.json",
+  "unit_tests_passed": 42,
+  "project_integrity": "PASS",
+  "docs_report_metric_and_ci_check": "PASS: ROUGE-L delta and CI; BERTScore secondary",
+  "word_validation": "word_live_pubmed_validation.json",
+  "live_scoring_validation": "live_pubmed_scoring_validation.json"
+}

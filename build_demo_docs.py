@@ -23,8 +23,15 @@ h2{margin-top:48px}td,th{padding:8px;border-bottom:1px solid #cbd5e1}img{margin:
 <h1>Tài liệu thực nghiệm ULD — Nhóm 02</h1>
 <p>Đỗ Chánh Hiếu · Nguyễn Hữu Tâm</p>
 <p>Tài liệu này tập hợp biểu đồ từ output Kaggle đã tải. Báo cáo IMRaD trình bày đầy đủ
-thiết kế, so sánh với bài báo gốc và thảo luận giới hạn. Web demo chỉ nhận câu hỏi/ngữ cảnh
-và sinh hai câu trả lời CE/ULD.</p>'''
+thiết kế, so sánh với bài báo gốc và thảo luận giới hạn. Web demo phục vụ suy luận từng câu
+và xem hai câu trả lời CE/ULD.</p>'''
+    html += '''<p>Web chấm trực tiếp Token F1/Exact Match cho QED có gold, ROUGE-L/BERTScore cho PubMedQA
+có đáp án tham chiếu. Tham chiếu chỉ dùng chấm điểm sau sinh, không đưa vào prompt. Thiếu tham chiếu vẫn
+suy luận được nhưng không có điểm chất lượng theo gold. Điểm tương đồng một câu không thay thế điểm trung bình
+toàn test dưới đây và không xác nhận đáp án đúng y khoa.</p>'''
+    html += '''<p>Metric báo cáo theo notebook cập nhật ở commit <code>155a168</code>:
+QED dùng Token F1, PubMedQA dùng ROUGE-L F1 × 100. BERTScore của PubMedQA được giữ làm số liệu phụ
+từ bản đánh giá cũ. Các checkpoint và metric chọn checkpoint không thay đổi.</p>'''
     html += ''.join(sections)
     html += '''<p>Không so sánh trực tiếp độ lớn hai loss có mục tiêu hoặc thang đo khác nhau.
 Đường loss không thay thế điểm đánh giá trên tập test.</p>
@@ -35,6 +42,9 @@ Chuẩn hóa → sắp xếp giảm dần → đệm 0 → cộng chênh lệch 
     html += '<h2>Luồng mã nguồn</h2>' + PIPELINE
     html += '''<h2>Nguồn và cách tạo lại</h2><p>Số liệu đọc từ
 checkpoints/kaggle_output/**/evaluation/summary.json và scored.jsonl, ghép theo ID mẫu.
+CI ROUGE-L và đối chiếu notebook cập nhật: <a href="../evidence/evaluation_update_validation.json">evidence/evaluation_update_validation.json</a>.
+Kiểm chứng chấm trực tiếp PubMedQA: <a href="../evidence/live_pubmed_scoring_validation.json">live_pubmed_scoring_validation.json</a> (10 cặp điểm notebook, suy luận mới và kiểm tra reference).
+Tệp summary gốc vẫn giữ primary_metric cũ để truy vết; không dùng trường này thay cho metric báo cáo mới của PubMedQA.
 Hình loss: evidence/cell8_1.png và cell8_3.png, trích từ notebook đã chạy.
 Chạy <code>python build_demo_docs.py</code> tại thư mục project để tạo lại tài liệu.</p></main></html>'''
     target = ROOT/'docs/ket_qua_thuc_nghiem.html'

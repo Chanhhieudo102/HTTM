@@ -44,7 +44,7 @@ def explanation(result, method):
                      'khác biệt chữ hoa và dấu câu. Câu trả lời có thể là diễn đạt lại; '
                      'demo chưa xác minh được căn cứ ngữ nghĩa cho câu này.</p>')
     scores = result.get('scores')
-    if scores:
+    if scores and result.get('dataset', 'qed') == 'qed':
         score = scores[method]
         if score['exact_match'] == 100:
             parts.append('<p><b>Đối chiếu:</b> khớp đáp án chuẩn của mẫu test.</p>')
@@ -57,6 +57,11 @@ def explanation(result, method):
             if gold_span and gold_span != span:
                 parts.append('<p>Vị trí đáp án chuẩn trong ngữ cảnh:</p><blockquote>'
                              + excerpt(context, gold_span) + '</blockquote>')
+    elif scores and result.get('dataset') == 'pubmedqa':
+        score = scores[method]
+        parts.append('<p><b>Đối chiếu với đáp án chuẩn:</b> ROUGE-L = '
+                     + f'{score["rouge_l"]:.3f}/100; BERTScore = {score["bertscore_f1"]:.3f}/100.'
+                     + ' Đây là độ tương đồng văn bản, không phải xác suất đáp án đúng.</p>')
     elif not result['references']:
         parts.append('<p>Chưa có đáp án chuẩn để xác nhận câu trả lời.</p>')
     else:

@@ -1,11 +1,16 @@
-NHÓM 02: KỊCH BẢN 10 PHÚT SLIDE + 5 PHÚT DEMO/Q&A
+NHÓM 02: 10 PHÚT SLIDE + 5 PHÚT DEMO/Q&A
 
-Bản hiện tại: 16 slide chính, 8 slide dự phòng ẩn ở vị trí 17–24. Thời gian trong kịch bản là đề xuất luyện tập, chưa phải số đo trình bày.
+16 slide chính và 8 slide dự phòng ẩn (17–24). Nhịp là đề xuất luyện tập, chưa phải số đo thuyết trình.
 
 PHÂN CÔNG TRÌNH BÀY ĐỀ XUẤT
 Đỗ Chánh Hiếu (102220016): slide 1–7, 0:00–4:25.
 Nguyễn Hữu Tâm (102220040): slide 8–16, 4:25–10:00.
-Phân công này không xác nhận lịch sử đóng góp. Mỗi người cần trình bày và trả lời đúng phần việc thực tế mình làm.
+Phân công này không xác nhận lịch sử đóng góp. Mỗi người trả lời đúng phần việc thực tế mình làm.
+
+KẾT QUẢ CẦN NHỚ
+QED: +1,181 Token F1, CI 95% [0,521;1,857].
+PubMedQA: +0,261 ROUGE-L F1 × 100, CI 95% [−0,045;0,563] chứa 0, chưa đủ bằng chứng cải thiện dương.
+Checkpoint PubMedQA vẫn chọn bằng BERTScore validation gốc. Không chọn lại checkpoint, không train hay sinh lại test khi đổi metric báo cáo.
 
 NHỊP TRÌNH BÀY
 0:00–0:20  Slide 1: Câu hỏi nghiên cứu và phạm vi tái lập.
@@ -33,77 +38,81 @@ Slide 20: Dự phòng: loss PubMedQA.
 Slide 21: Dự phòng: cấu hình paper và nhóm.
 Slide 22: Dự phòng: loss paper và code nhóm.
 Slide 23: Dự phòng: đối chiếu QED.
-Slide 24: Dự phòng: đối chiếu PubMedQA.
+Slide 24: Dự phòng: PubMedQA dùng hai thước đo khác nhau.
 
-DEMO 90 GIÂY, CÒN KHOẢNG 210 GIÂY Q&A
+DEMO 90 GIÂY, GIỮ KHOẢNG 210 GIÂY CHO Q&A
 Mở start_demo.bat hoặc http://127.0.0.1:7860. Chạy trước một lượt để nạp model.
-0–30 giây: chọn QED Beijing và bấm Phân tích câu trả lời. CE trả People’s Republic of China, ULD trả Peking. Cả hai là đầu ra sinh mới, không lấy đáp án từ file lưu.
-30–55 giây: đối chiếu F1/EM và mở xác suất token/top-5. Nói rõ xác suất token chưa phải xác suất đáp án đúng; căn cứ là đối chiếu từ trong ngữ cảnh.
-55–90 giây: có thể chọn ca tác giả I Can Only Imagine (CE đúng, ULD sai) hoặc nhập câu hỏi thủ đô Pháp với context có Paris. Input riêng không có nhãn chuẩn để chấm chất lượng.
-PubMedQA là lựa chọn bổ sung nếu còn thời gian, không kết luận đúng y khoa từ điểm tương đồng.
-27 kiểm thử demo đạt. Checkpoint, backbone và tokenizer đã có trên máy hiện tại; không cần Internet sau khi cài đủ môi trường và model.
-demo.py chỉ xem bằng chứng lưu. Giao diện suy luận trực tiếp là demo_app.py. Nếu dùng kết quả lưu khi sự cố, phải nói rõ đây là bằng chứng của lượt trước.
+0–30 giây: chọn QED Beijing, bấm Phân tích câu trả lời. CE trả People’s Republic of China, ULD trả Peking. Đây là đầu ra sinh mới.
+30–55 giây: đối chiếu F1/EM, mở token/top-5. Xác suất token chưa phải xác suất đáp án đúng, căn cứ là đối chiếu từ trong ngữ cảnh.
+55–90 giây: nếu còn thời gian dùng ca tác giả I Can Only Imagine (CE đúng, ULD sai), hoặc input riêng thủ đô Pháp với context Paris. Input riêng không tự có nhãn chuẩn.
+PubMedQA có tham chiếu thì chấm ROUGE-L/BERTScore cho cả CE và ULD sau sinh; không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không đưa vào prompt. demo.py chỉ đọc bằng chứng lưu; giao diện inference là demo_app.py. Nếu dùng kết quả lưu khi sự cố, phải nói rõ là lượt trước.
 
-GIẢI THÍCH CHI TIẾT TỪNG SLIDE
+TÀI LIỆU CHUẨN BỊ
 Xem docs/GIAI_THICH_SLIDE.md và Speaker Notes trong PPTX.
 
 CÂU HỎI DỰ KIẾN
-1. Teacher chuyển kiến thức cho student bằng cách nào?
-Teacher sinh đáp án và phân phối dự đoán. Student dự đoán token, tính CE/rank L1, backpropagation tính gradient và optimizer cập nhật adapter LoRA. Không sao chép trực tiếp trọng số giữa hai kiến trúc.
+1. Teacher chuyển kiến thức cho student thế nào?
+Teacher sinh đáp án và phân phối dự đoán. Student tính CE/rank L1, backpropagation tính gradient và optimizer cập nhật adapter LoRA. Không sao chép trực tiếp trọng số giữa hai kiến trúc.
 
-2. CE only có phải hoàn toàn không học teacher không?
-Có học teacher qua văn bản đáp án teacher sinh. CE + ULD nhận cùng văn bản và thêm tín hiệu phân phối. Đây là phép đối chứng giữa hai mức tín hiệu teacher.
+2. CE only có học teacher không?
+Có, qua văn bản đáp án teacher sinh. CE + ULD nhận cùng văn bản và thêm tín hiệu phân phối.
 
 3. CE tính thế nào?
-Tại một token đích, CE = −ln p. Ví dụ giả lập p=0,1 cho loss 2,303, p=0,9 cho loss 0,105. Code tính cả token nội dung và EOS rồi lấy trung bình.
+Một token đích có CE = −ln p. Ví dụ giả lập p=0,1 cho loss 2,303, p=0,9 cho loss 0,105. Code tính cả nội dung và EOS rồi lấy trung bình.
 
-4. ULD so cái gì sau khi sort?
-So hình dạng phân phối theo hạng, bỏ danh tính token. Rank L1 thấp chưa chứng minh đáp án đúng; CE vẫn hướng tới token đích.
+4. ULD so cái gì sau sort?
+Hình dạng phân phối theo hạng, bỏ danh tính token. Rank loss thấp chưa chứng minh đáp án đúng. CE vẫn hướng tới token đích.
 
 5. Tại sao không dùng KL theo ID?
-Hai vocabulary không có cùng ý nghĩa ở từng tọa độ. Padding chỉ đổi kích thước, không tạo ánh xạ ngữ nghĩa. KL còn có thể vô hạn nếu teacher có khối lượng ở chỗ student bằng 0.
+Hai vocabulary không có cùng ý nghĩa ở từng tọa độ. Padding chỉ đổi chiều, không tạo ánh xạ ngữ nghĩa. KL còn có thể vô hạn nếu q(v)>0 nhưng p(v)=0.
 
-6. Ma trận mọi C_ij=1 có dẫn tới rank L1 không?
-Với phân phối chuẩn hóa, mọi kế hoạch hợp lệ có tổng chi phí bằng 1. Không dùng ma trận đó để suy ra một nghiệm OT không tầm thường. Mô tả phép tính đang chạy đúng là rank L1 sau softmax/sort/pad.
+6. Mọi C_ij=1 có dẫn tới rank L1 không?
+Với phân phối chuẩn hóa, mọi kế hoạch hợp lệ có tổng chi phí 1. Không dùng ma trận đó để suy ra nghiệm OT không tầm thường. Code đang tính rank L1 sau softmax/sort/pad.
 
-7. Ghép token teacher/student ra sao?
-Theo thứ tự vị trí token nội dung tới min(n_S,n_T). Chưa căn chỉnh ngữ nghĩa và không đưa EOS vào rank loss.
+7. Ghép token ra sao?
+Theo vị trí token nội dung tới min(n_S,n_T), chưa căn chỉnh ngữ nghĩa và không dùng EOS cho rank loss.
 
-8. Tại sao chọn lambda=0,5?
-Đó là cấu hình của lượt chạy. Chưa có ablation chọn lambda. Reduction khác paper nên lambda không biểu thị tỷ lệ đóng góp 50% hoặc đúng một phần ba tác động của lambda=1,5.
+8. Vì sao lambda=0,5?
+Đó là cấu hình lượt chạy, chưa có ablation. Lambda không biểu thị đóng góp 50%, và reduction khác paper nên chưa tương đương đúng một phần ba tác động của lambda=1,5.
 
-9. Tại sao QED tăng rõ hơn PubMedQA?
-QED tăng +1,181 Token F1, PubMedQA tăng +0,072 BERTScore. Hai metric khác nhau. Độ dài, dữ liệu, teacher, LoRA và lambda có thể liên quan nhưng chưa có ablation xác nhận từng nguyên nhân.
+9. ROUGE-L khác BERTScore thế nào?
+ROUGE-L dùng chuỗi con chung dài nhất theo thứ tự từ, F1 kết hợp precision/recall. BERTScore dùng tương đồng biểu diễn từ mô hình ngôn ngữ. Hai phép chấm khác nhau, không được chỉ đổi nhãn một con số.
 
-10. CI dương chứng minh được gì?
-Bootstrap theo cặp câu hỏi test trong seed 42 cho delta trung bình dương. Nó chưa phản ánh biến thiên giữa nhiều seed hoặc bảo đảm mọi câu đều cải thiện.
+10. Kết quả chính hiện tại là gì?
+QED CE 54,38 lên ULD 55,56, delta +1,181 Token F1 và CI 95% [0,521;1,857]. PubMedQA CE 23,790 lên ULD 24,051, delta +0,261 ROUGE-L F1 và CI 95% [−0,045;0,563].
 
-11. BERTScore nhóm 88–90 sao paper khoảng 30?
-Cấu hình metric, dữ liệu và generation chưa đồng nhất. Chưa trừ/xếp hạng điểm tuyệt đối và chưa quy chênh lệch cho riêng rescaling khi chưa làm thí nghiệm kiểm tra.
+11. CI PubMedQA chứa 0 nghĩa là gì?
+Theo bootstrap paired đang dùng, chưa đủ bằng chứng cho cải thiện dương. Trung bình quan sát dương chưa có nghĩa hiệu quả chắc chắn dương. Bootstrap chỉ theo câu test trong seed 42, chưa đo biến thiên qua train seeds.
 
-12. GPT-2 vượt Qwen Base nghĩa là mạnh hơn không?
-Chỉ có điểm BERTScore cao hơn trên 500 câu test trong cấu hình này. Chưa chứng minh năng lực y khoa tổng quát hay đúng mọi quan hệ. Teacher QLoRA vẫn có BERTScore cao hơn hai student.
+12. Tại sao BERTScore phụ có CI dương mà ROUGE-L chứa 0?
+Hai metric phản ánh các khía cạnh khác nhau của tương đồng đáp án. Không chuyển kết luận của BERTScore sang ROUGE-L. Báo cáo chính hiện tại theo ROUGE-L phải giữ giới hạn CI chứa 0.
 
-13. Vì sao ULD chậm khoảng 2,4 lần?
-Đây là tỷ số loop quan sát trong một lượt: 2,46× QED và 2,37× PubMedQA. Code có thêm teacher forward và sort nhưng chưa profile để tách chi phí từng phần.
+13. Có đổi checkpoint hoặc train lại khi báo ROUGE-L không?
+Không. Chỉ đưa ROUGE-L đã lưu lên bảng báo cáo và tính lại thống kê paired. Checkpoint vẫn chọn theo BERTScore validation gốc. Muốn chọn checkpoint theo ROUGE-L cần quy trình đánh giá validation và lựa chọn riêng, chưa thực hiện ở đây.
 
-14. 39 mẫu PubMedQA bù lấy từ đâu?
-Ban đầu 10.000 published, 0 PQA-U. Sau lượt sinh đầu giữ 9.961, code bù 39 và ưu tiên reserve published trước PQA-U. Thiếu manifest đáp án train cuối nên chưa xác minh nguồn 39 mẫu theo ID, không khẳng định chúng là PQA-U.
+14. Delta +6,073 ở PMID18540901 là ROUGE-L à?
+Đó vẫn là BERTScore trong demo_cases.jsonl/cell9. Delta ROUGE-L tính từ scored.jsonl đúng ID là +8,070 điểm. Slide dùng số ROUGE-L này, không đổi nhãn số BERTScore.
 
-15. Loss giảm có chứng minh chống overfitting không?
-Chưa. Đó là train minibatch loss. Cần validation loss theo thời gian và nhiều lần chạy để đánh giá tổng quát hóa.
+15. Có so PubMedQA nhóm với paper bằng điểm tuyệt đối không?
+Không. Paper trình bày BERTScore, bảng nhóm hiện báo ROUGE-L. Khác thước đo nên không lấy 24,051 so với30,06 hoặc trừ hai số. QED có thể so hướng cải thiện nội bộ từng cấu hình nhưng vẫn khác mô hình/protocol.
 
-16. Demo có teacher đang chạy không?
-Giao diện chạy hai student adapter CE và ULD trên GPT-2 Medium. Teacher đã tạo tín hiệu trong huấn luyện, không chạy trực tiếp ở giao diện hiện tại.
+16. Vì sao ULD chậm khoảng 2,4 lần?
+Đó là tỷ số loop quan sát trong một lượt: 2,46× QED và 2,37× PubMedQA. Code có thêm teacher forward và sort, nhưng chưa profile chi phí từng phần.
 
-17. Phần giải thích demo có phải reasoning nội bộ không?
-Phần đó tìm cụm từ trong context và đối chiếu nhãn nếu có. Chưa kiểm chứng ngữ nghĩa và chưa phải chuỗi suy nghĩ nội bộ.
+17. 39 mẫu PubMedQA bù từ đâu?
+Ban đầu 10.000 published, 0 PQA-U. Sau sinh đầu giữ 9.961, code bù 39 và ưu tiên reserve published trước PQA-U. Thiếu manifest cuối nên chưa xác minh nguồn 39 theo ID, không khẳng định chúng là PQA-U.
 
-18. Điểm phần trăm xác suất token có phải độ đúng của đáp án không?
-Không. Là trung bình hình học xác suất có điều kiện của token nội dung, loại EOS. Chưa hiệu chỉnh thành xác suất đáp án đúng; mô hình có thể tự tin khi sai.
+18. Loss giảm có chứng minh chống overfitting không?
+Chưa. Đó là train minibatch loss. Cần validation loss theo thời gian và nhiều lần chạy.
 
-19. Đã train lại khi hoàn thiện demo, Word và slide chưa?
-Không có lượt huấn luyện GPU mới trong phiên hoàn thiện. Kết quả huấn luyện lấy từ notebook/log/checkpoint đã lưu. Đã chạy suy luận mới trên CPU và kiểm thử demo.
+19. Demo có teacher đang chạy không?
+Giao diện chạy hai student adapter CE/ULD trên GPT-2 Medium. Teacher cung cấp tín hiệu trong huấn luyện, không chạy trực tiếp trong giao diện.
 
-20. Nên cải thiện project theo hướng nào?
-Ưu tiên nhiều seed, đồng nhất metric với paper, lưu manifest train đầy đủ, rồi ablation lambda/căn chỉnh token/thích nghi teacher từng yếu tố một. Mỗi thay đổi loss hoặc cache top-k cần đánh giá lại vì có thể đổi mục tiêu tối ưu.
+20. Giải thích demo và xác suất token nói được gì?
+Phần căn cứ tìm chuỗi từ trong context và đối chiếu nhãn nếu có, chưa kiểm chứng ngữ nghĩa. Điểm phần trăm là trung bình hình học xác suất token nội dung, loại EOS, chưa hiệu chỉnh thành xác suất đáp án đúng.
+
+21. PubMedQA trên web chấm như thế nào?
+Có tham chiếu thì chấm cả ROUGE-L F1 và BERTScore F1 × 100 cho từng nhánh CE/ULD sau khi sinh. Dùng tham chiếu đầu tiên, ROUGE-L stemmer=True, BERTScore RoBERTa-base layer10, no-IDF, no-rescale. Không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không nằm trong prompt và sửa câu hỏi/ngữ cảnh sẽ xóa nhãn mẫu cũ.
+
+22. Hướng cải thiện tiếp theo?
+Nhiều seed, đồng nhất metric với paper, lưu manifest train đầy đủ rồi ablation lambda/căn chỉnh token/thích nghi teacher từng yếu tố. Không trình bày thí nghiệm chưa chạy như kết quả đã có.

@@ -1,0 +1,302 @@
+{
+  "generated_at_utc": "2026-12-12T08:48:51.890995+00:00",
+  "git_head": "155a168ee5d4d9795731f3a3a83f37b1434cd676",
+  "task": "Validate latest notebook reporting changes using restored scored.jsonl; no training, generation, or model metric recomputation.",
+  "notebook": {
+    "path": "notebooks/experiment_with_outputs.ipynb",
+    "bytes": 542684,
+    "sha256": "970ee7b83e3024a0033b313394565a9efe4f7e4b8d993630ef3936d6a215c308"
+  },
+  "notebook_change_vs_87203d4": {
+    "source_changed_cells": [
+      6,
+      9
+    ],
+    "outputs_changed_cells": [
+      6,
+      9
+    ],
+    "training_cell_5_source_and_outputs_unchanged": true
+  },
+  "bootstrap": {
+    "function": "ckp_uld.evaluation.paired_interval",
+    "source": {
+      "path": "ckp_uld/evaluation.py",
+      "bytes": 11432,
+      "sha256": "14648bbee1e2ab9107872e0f03e58ab670b76a193f7734a6e40c6b309a6434ee"
+    },
+    "seed": 42,
+    "repeats": 1000,
+    "unit": "paired test-example metric differences (ULD minus CE)",
+    "sampler": "random.Random(42).choices(deltas, k=n)",
+    "interval": "sorted bootstrap mean differences at indices int(0.025*1000)=25 and int(0.975*1000)-1=974",
+    "interval_type": "percentile bootstrap 95%; conditional on one training seed"
+  },
+  "datasets": {
+    "qed": {
+      "run_path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full",
+      "n": 1355,
+      "reporting_metric_latest_notebook_cell_6": "token_f1",
+      "summary_primary_metric_unchanged": "token_f1",
+      "checkpoint_selection_metric_unchanged": "token_f1",
+      "means": {
+        "teacher_base": {
+          "token_f1": 64.95642904440935,
+          "exact_match": 44.64944649446495
+        },
+        "teacher_qlora": {
+          "token_f1": 74.59615986184834,
+          "exact_match": 57.4169741697417
+        },
+        "raw_text": {
+          "token_f1": 54.38095399575319,
+          "exact_match": 38.8929889298893
+        },
+        "uld": {
+          "token_f1": 55.561934473506014,
+          "exact_match": 40.22140221402214
+        }
+      },
+      "delta_uld_minus_ce": {
+        "token_f1": 1.1809804777528257,
+        "exact_match": 1.3284132841328429
+      },
+      "paired_bootstrap_95ci": {
+        "token_f1": [
+          0.5206024540294503,
+          1.8566605924801267
+        ],
+        "exact_match": [
+          0.5904059040590406,
+          2.066420664206642
+        ]
+      },
+      "checks": {
+        "all_variants_same_ordered_ids": true,
+        "all_variants_ids_unique": true,
+        "all_variants_match_test_ids_in_order": true,
+        "summary_seed_is_42": true,
+        "counts_match_summary": true,
+        "recomputed_means_match_summary": true,
+        "recomputed_original_primary_ci_matches_summary": true
+      },
+      "qualitative_demo_cases": [
+        {
+          "id": "595996307760943345",
+          "stored_delta": 100.0,
+          "stored_delta_metric": "token_f1",
+          "recomputed_deltas": {
+            "token_f1": 100.0,
+            "exact_match": 100.0
+          }
+        },
+        {
+          "id": "-5372667077951673175",
+          "stored_delta": 100.0,
+          "stored_delta_metric": "token_f1",
+          "recomputed_deltas": {
+            "token_f1": 100.0,
+            "exact_match": 100.0
+          }
+        },
+        {
+          "id": "-3259277719781782681",
+          "stored_delta": -100.0,
+          "stored_delta_metric": "token_f1",
+          "recomputed_deltas": {
+            "token_f1": -100.0,
+            "exact_match": -100.0
+          }
+        },
+        {
+          "id": "-2751908283042856030",
+          "stored_delta": -100.0,
+          "stored_delta_metric": "token_f1",
+          "recomputed_deltas": {
+            "token_f1": -100.0,
+            "exact_match": -100.0
+          }
+        },
+        {
+          "id": "5704535453361095916",
+          "stored_delta": 0.0,
+          "stored_delta_metric": "token_f1",
+          "recomputed_deltas": {
+            "token_f1": 0.0,
+            "exact_match": 0.0
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/evaluation/summary.json",
+          "bytes": 4491,
+          "sha256": "a29cc1d0cc2b9269ff754eb69b7e35b726e5cbd0059a894eb641733aa699cf8a"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/evaluation/demo_cases.jsonl",
+          "bytes": 4730,
+          "sha256": "18f3bf833ee1b26c49efade6f5da657ade975e706d2637429119b6cae0e57c57"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/prompts/test.jsonl",
+          "bytes": 4149987,
+          "sha256": "e23b021f0fab9bd90e383086386adc233d9f29103efd70d63546ccfe68fafb89"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/evaluation/teacher_base/scored.jsonl",
+          "bytes": 472302,
+          "sha256": "351cc9af09802db00866d741f497a7003a8c2e8ea532d8021aacf4f69542d8f8"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/evaluation/teacher_qlora/scored.jsonl",
+          "bytes": 468396,
+          "sha256": "283b100c49af990aeccae473b8a48a7ddc13ac6c86dbee64fe26af682cfbd0a4"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/evaluation/raw_text/scored.jsonl",
+          "bytes": 459699,
+          "sha256": "52b85c0c76055ed7b1373588595c761a48d1c19f903b2e34af080ebeecb4efd6"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/qed/full/evaluation/uld/scored.jsonl",
+          "bytes": 460268,
+          "sha256": "921d747281b4630755094fb3ba71c0cfa99d01f1c9b83b3820d932dddc7304f8"
+        }
+      ]
+    },
+    "pubmedqa": {
+      "run_path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full",
+      "n": 500,
+      "reporting_metric_latest_notebook_cell_6": "rouge_l",
+      "summary_primary_metric_unchanged": "bertscore_f1",
+      "checkpoint_selection_metric_unchanged": "bertscore_f1",
+      "means": {
+        "teacher_base": {
+          "rouge_l": 23.128062502061255,
+          "bertscore_f1": 88.13429429531098
+        },
+        "teacher_qlora": {
+          "rouge_l": 27.591462765248977,
+          "bertscore_f1": 89.65524944067002
+        },
+        "raw_text": {
+          "rouge_l": 23.790358927643826,
+          "bertscore_f1": 88.91340624094009
+        },
+        "uld": {
+          "rouge_l": 24.0508889871419,
+          "bertscore_f1": 88.98506054878234
+        }
+      },
+      "delta_uld_minus_ce": {
+        "rouge_l": 0.2605300594980733,
+        "bertscore_f1": 0.0716543078422518
+      },
+      "paired_bootstrap_95ci": {
+        "rouge_l": [
+          -0.044677977998149085,
+          0.5626212752500049
+        ],
+        "bertscore_f1": [
+          0.0031482696533203123,
+          0.14851466417312623
+        ]
+      },
+      "checks": {
+        "all_variants_same_ordered_ids": true,
+        "all_variants_ids_unique": true,
+        "all_variants_match_test_ids_in_order": true,
+        "summary_seed_is_42": true,
+        "counts_match_summary": true,
+        "recomputed_means_match_summary": true,
+        "recomputed_original_primary_ci_matches_summary": true,
+        "rouge_means_round_to_notebook_table": true,
+        "rouge_delta_rounds_to_notebook": true,
+        "rouge_ci_rounds_to_notebook": true
+      },
+      "qualitative_demo_cases": [
+        {
+          "id": "23806388",
+          "stored_delta": 7.497316598892212,
+          "stored_delta_metric": "bertscore_f1",
+          "recomputed_deltas": {
+            "rouge_l": 21.428571428571427,
+            "bertscore_f1": 7.497316598892212
+          }
+        },
+        {
+          "id": "18540901",
+          "stored_delta": 6.073421239852905,
+          "stored_delta_metric": "bertscore_f1",
+          "recomputed_deltas": {
+            "rouge_l": 8.070175438596493,
+            "bertscore_f1": 6.073421239852905
+          }
+        },
+        {
+          "id": "22668712",
+          "stored_delta": -3.8640856742858887,
+          "stored_delta_metric": "bertscore_f1",
+          "recomputed_deltas": {
+            "rouge_l": -13.579433091628214,
+            "bertscore_f1": -3.8640856742858887
+          }
+        },
+        {
+          "id": "28707539",
+          "stored_delta": -3.6648929119110107,
+          "stored_delta_metric": "bertscore_f1",
+          "recomputed_deltas": {
+            "rouge_l": -26.496935407826502,
+            "bertscore_f1": -3.6648929119110107
+          }
+        }
+      ],
+      "sources": [
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/evaluation/summary.json",
+          "bytes": 5384,
+          "sha256": "06c79ea4289ca5e794b5dcc93223cd32638172f926325da6d19a6e1bcc06c0a2"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/evaluation/demo_cases.jsonl",
+          "bytes": 8648,
+          "sha256": "db9a3c0e5431c1694fac4c593cbef16f080679415197f3feb6efe0246e8e25f4"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/prompts/test.jsonl",
+          "bytes": 2774916,
+          "sha256": "629e44b4769f64593d9c096a023025072ab721426f7c7976b1becd9f73e054c9"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/evaluation/teacher_base/scored.jsonl",
+          "bytes": 446529,
+          "sha256": "2911112605e20d852137de7bf563642ed068f4239111852ddff2c4e94923ff73"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/evaluation/teacher_qlora/scored.jsonl",
+          "bytes": 332170,
+          "sha256": "c6ecfa2badcf8a2406b6b5cfcdd3f75e5febb2f75ee9ec81f303de076eea1628"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/evaluation/raw_text/scored.jsonl",
+          "bytes": 319978,
+          "sha256": "b23a632ca348f85a56c74692e48fbb9bdff42f154f7ef496ddf4b5e2b8594ae2"
+        },
+        {
+          "path": "checkpoints/kaggle_output/CKP_ULD_runs/ckp_qwen_2gpu_paper/pubmedqa/paper_10k/full/evaluation/uld/scored.jsonl",
+          "bytes": 319578,
+          "sha256": "925f08a14d6504b3d6c5a1a94009112eeea59d231e1e4b8a200944df98f12af1"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "ROUGE-L scores and BERTScore are F1 multiplied by 100; means are recomputed from restored per-example scores, not from new generated answers.",
+    "Latest notebook cell 6 displays PubMedQA ROUGE-L; summary.json primary_metric and checkpoint selection remain BERTScore F1.",
+    "Do not relabel saved PubMedQA demo_cases delta or notebook cell 9 per-example deltas as ROUGE-L: they remain BERTScore differences.",
+    "No checkpoint, training artifact, summary.json primary field, Word document, PowerPoint, or source code was modified by this validation."
+  ],
+  "latest_notebook_cell_6_text_output": "            Teacher               Model             Method QED (Token F1) PubMedQA 10k (ROUGE-L F1 × 100)\n                  — Qwen2.5-3B-Instruct               Base          64.96                          23.128\n                  — Qwen2.5-3B-Instruct              QLoRA          74.60                          27.591\nQwen2.5-3B-Instruct        GPT-2 Medium Raw Text (CE only)          54.38                          23.790\nQwen2.5-3B-Instruct        GPT-2 Medium           CE + ULD          55.56                          24.051\nBảng CSV · paper_table.csv\nQED · test n=1355 · teacher qlora · Δ ULD +1.181 · CI 95% [0.521, 1.857]\nPubMedQA 10k (ROUGE-L F1 × 100) · test n=500 · teacher qlora · Δ ULD +0.261 · CI 95% [-0.045, 0.563]\n"
+}

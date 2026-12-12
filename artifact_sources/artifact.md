@@ -12,3 +12,5 @@ Fidelity: kiểm tra sectPr và styles nguyên bản; không placeholder; không
 Kết quả: reference 2 trang; final12 trang xuất trực tiếp bằng LibreOffice25.2.7.2. Đã kiểm tra12 trang,5bảng,2hình,7EquationOMML. Source styles/numbering/theme/font/footer bytes giữ nguyên; geometry không đổi. Template gốc không đổi.
 
 Bản hoàn thiện thi CK: 14 trang, 7 Equation trong Methods, 6 bảng, 2 hình. Sửa PubMedQA 9.961 + bù 39, checkpoint selection, provenance, bảng so sánh protocol, ưu điểm/giới hạn và kiểm chứng demo. Chỉ word/document.xml thay đổi so với report_template_applied_base.docx. Bảng nhỏ và kết luận/tài liệu tham khảo được giữ liền để tránh ngắt trang không hợp lý.
+
+Cập nhật ROUGE-L (notebook 155a168): chỉ document.xml thay đổi so với report_before_rouge_update.docx. Giữ 14 trang, 7 Equation, 6 bảng, 2 hình; CI PubMedQA chứa 0 được nêu trong abstract, results, discussion và conclusion.

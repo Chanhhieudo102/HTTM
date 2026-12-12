@@ -24,25 +24,33 @@
       13,
       14
     ],
-    "sha256": "afdae882e259bb2766a708caf90f91e0eaee8264ab0ab6d68763d75d6d6d5bf4",
-    "pdf_sha256": "294284c07d5f58b003f46a1cfebf0ab00c7127eb55ba9debb1816a335a63bf0a"
+    "sha256": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
+    "pdf_sha256": "1102fdddf7a698fa13afd1970ea3ba5baf8dda6d8769ad4d3ec051ca60224a29",
+    "reporting_metric_pubmedqa": "rouge_l",
+    "validation_record": "word_live_pubmed_validation.json"
   },
   "presentation": {
     "slides": 24,
     "main": 16,
     "hidden_backup": 8,
     "planned_seconds": 600,
-    "sha256": "214058a6d8c87e5068ddf22a4e375450a561310c60ff8ee7b25299f606f9774d",
-    "notes_checked": 24
+    "sha256": "73f55aa597c2899f471e0f1c4d94f280784f9b93185f86420c2e72d42c39e9ee",
+    "notes_checked": 24,
+    "reporting_metric_pubmedqa": "rouge_l",
+    "native_ci_charts": 2,
+    "validation_record": "slides_live_metrics_update_validation.json"
   },
   "scope": "Report focuses on the group experiment in IMRaD; original-paper summary serves only background and comparison",
   "limitations_retained": [
     "One training seed",
     "Changed models and adaptation protocol",
-    "BERTScore protocols not established equivalent",
     "Final IDs of 39 reserve targets not recovered",
     "No complete synthetic train/optimizer snapshot",
-    "No GPU training rerun"
+    "No GPU training rerun",
+    "PubMedQA ROUGE-L CI contains zero",
+    "Paper PubMedQA metric is BERTScore; group reporting metric is ROUGE-L"
   ],
-  "validation_boundary": "Structural and visual review; the 600-second presentation is a rehearsal plan, not a measured talk"
+  "validation_boundary": "Structural and visual review; the 600-second presentation is a rehearsal plan, not a measured talk",
+  "updated_at": "2026-12-12T09:43:33.215549+00:00",
+  "live_scoring_validation": "live_pubmed_scoring_validation.json"
 }

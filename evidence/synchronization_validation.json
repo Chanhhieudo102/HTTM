@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-12-12T09:43:33.768102+00:00",
+  "scope": "Notebook, final report/slides, offline CLI/docs, and live demo checkpoint/metric-label consistency",
+  "checks": {
+    "notebook_snapshot": "PASS",
+    "word_table_means_and_ci": "PASS",
+    "slide_means_and_ci": "PASS",
+    "canonical_copies_identical": "PASS",
+    "checkpoint_files_hash_verified": 12,
+    "offline_cli_current_reporting_metric": "PASS",
+    "html_metric_and_ci": "PASS",
+    "live_predictions_both_datasets_match_saved": "PASS",
+    "unit_tests": {
+      "passed": 42
+    },
+    "live_pubmed_scoring": "PASS: 10 saved metric pairs; fresh sample and custom reference",
+    "browser_observation": "PubMedQA fresh CE 10.390 ROUGE-L / 83.526 BERTScore; ULD 31.818 / 91.024; reference populated and controls restored"
+  },
+  "fixes": [
+    "demo.py now reports current ROUGE-L values and CI with explicit metric names",
+    "PubMedQA web tiles use ROUGE-L and BERTScore auxiliary labels rather than QED Token F1/EM",
+    "DEMO_README distinguishes current reporting metric from historical selection metadata",
+    "Fresh PubMedQA answers are scored using notebook settings and a scoring-only reference"
+  ],
+  "live_runs": {
+    "qed": {
+      "id": "595996307760943345",
+      "generated_at": "2026-12-12T09:39:03.424031+00:00",
+      "predictions": {
+        "raw_text": "People 's Republic of China",
+        "uld": "Peking"
+      },
+      "matches_saved_predictions": {
+        "raw_text": true,
+        "uld": true
+      },
+      "checkpoint_steps": {
+        "raw_text": 440,
+        "uld": 550
+      },
+      "scores": {
+        "raw_text": {
+          "token_f1": 0.0,
+          "exact_match": 0.0
+        },
+        "uld": {
+          "token_f1": 100.0,
+          "exact_match": 100.0
+        }
+      }
+    },
+    "pubmedqa": {
+      "id": "23806388",
+      "generated_at": "2026-12-12T09:40:38.218683+00:00",
+      "predictions": {
+        "raw_text": "The Duke Prostate Center (DPC) nomogram, the Kattan postoperative nomogram, the Johns Hopkins Hospital (JHH) nomogram, and the joint CPDR/Cancer of the Prostate Strategic Urologic Research Endeavor (CaPSURE) nomogram are the most accurate predictors of BCR and PCSM among 1778 men in SEARCH.",
+        "uld": "The nomograms can predict BCR and PCSM more accurately than BCR."
+      },
+      "matches_saved_predictions": {
+        "raw_text": true,
+        "uld": true
+      },
+      "checkpoint_steps": {
+        "raw_text": 157,
+        "uld": 157
+      },
+      "scores": {
+        "raw_text": {
+          "rouge_l": 10.38961038961039,
+          "bertscore_f1": 83.52637887001038
+        },
+        "uld": {
+          "rouge_l": 31.818181818181817,
+          "bertscore_f1": 91.02367758750916
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "notebooks/experiment_with_outputs.ipynb": "970ee7b83e3024a0033b313394565a9efe4f7e4b8d993630ef3936d6a215c308",
+    "deliverables/Bao_cao_ULD_nhom02.docx": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
+    "deliverables/Bao_cao_ULD_nhom02.pdf": "1102fdddf7a698fa13afd1970ea3ba5baf8dda6d8769ad4d3ec051ca60224a29",
+    "deliverables/Slides_ULD_nhom02.pptx": "73f55aa597c2899f471e0f1c4d94f280784f9b93185f86420c2e72d42c39e9ee",
+    "demo.py": "2a306e675f282fd0d50e4b21ace2d920063c0c39496a56e7d9f9dcad2fd69b7e",
+    "demo_ui.py": "358e1d1024def554c37582752026765d0c451ae8eca2a087f86f2119eeeb03c6",
+    "DEMO_README.md": "740afb3c371ceee7997684ae5f881cc6eaddd340ae6a75ce860c74fccfba80f9",
+    "demo_inference.py": "de7419410289f4f0a1198f3e0e852066962d0068a81e35b4c28d848d371fac4f",
+    "demo_generation.py": "5d600fe09240855e4888d2984f9fc8528ecb1d46722cd7e5448808139ae53f80",
+    "demo_metrics.py": "871c0f2ac34a0d730a9b392c539eb44bd483620e27c495051824927bda280dc8",
+    "demo_app.py": "5c459c18a66d36de550d8b4048e4af9dad786fff8fc386c5778cf09dfd613ed1",
+    "docs/ket_qua_thuc_nghiem.html": "96e1670528e93607b91a5c477cb40553f299d14f1316e70ce746eb169e5b5c56",
+    "docs/GIAI_THICH_SLIDE.md": "5e7f0080324f85854e48efff60dda62217af07a1f7578406fe8dd2b33634267d",
+    "DEMO_VA_QA.txt": "8b5254d43a9692d2b5b51583104bf4972df6d28723d145f61e8aea2e427950fd"
+  },
+  "limits": [
+    "PubMedQA text similarity scoring requires a reference answer; it does not verify clinical correctness",
+    "Aggregate test results are reported in notebook/Word/slides/docs/CLI",
+    "Original PubMedQA checkpoint selection remains validation BERTScore",
+    "No training or full-test generation rerun"
+  ]
+}

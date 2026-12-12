@@ -39,6 +39,8 @@ class DemoData:
 class InferenceEngine:
     def __init__(self,data=None):
         self.data=data or DemoData();self.lock=threading.RLock();self.model=None;self.tokenizers={};self.device=None
+        from demo_metrics import PubMedScorer
+        self.pubmed_scorer=PubMedScorer()
 
     def check_assets(self):
         """Fail before allocating the backbone if an offline dependency is missing."""
@@ -65,13 +67,15 @@ class InferenceEngine:
         return models
 
     @staticmethod
-    def validate_input(dataset,question,context):
+    def validate_input(dataset,question,context,reference=None):
         if dataset not in ['qed','pubmedqa']:raise ValueError('Hãy chọn bộ mô hình QED hoặc PubMedQA.')
         if not isinstance(question,str) or not isinstance(context,str):
             raise ValueError('Cần nhập cả câu hỏi và ngữ cảnh bằng văn bản.')
         question,context=question.strip(),context.strip()
         if not question or not context:raise ValueError('Cần nhập cả câu hỏi và ngữ cảnh.')
         if len(question)>4000 or len(context)>100000:raise ValueError('Câu hỏi hoặc ngữ cảnh vượt giới hạn demo.')
+        if reference is not None and (not isinstance(reference,str) or len(reference)>100000):
+            raise ValueError('Đáp án chuẩn phải là văn bản không quá 100.000 ký tự.')
         return question,context
 
     def load(self):
@@ -101,8 +105,8 @@ class InferenceEngine:
                 else:model.load_adapter(adapter,adapter_name=name,is_trainable=False,local_files_only=True)
         self.model=model.to(self.device).eval()
 
-    def run(self,dataset,question,context):
-        question,context=self.validate_input(dataset,question,context)
+    def run(self,dataset,question,context,reference=None):
+        question,context=self.validate_input(dataset,question,context,reference)
         with self.lock:
             start=time.perf_counter();self.load();load_seconds=time.perf_counter()-start
             import torch
@@ -117,6 +121,10 @@ class InferenceEngine:
                 row=fit_prompt({'id':'custom','question':question,'context':context,'references':[],
                     'reference_parts':[]},run,self.tokenizers)
                 prompt_source='original fit_prompt with both pinned tokenizers';refs=[]
+            reference_source='stored test reference' if refs else 'none'
+            if dataset=='pubmedqa' and reference is not None:
+                refs=[reference.strip()] if reference.strip() else []
+                reference_source='user scoring reference' if refs else 'none'
             outputs={};times={};cap=24 if dataset=='qed' else 96
             for method in ['raw_text','uld']:
                 self.model.set_adapter(f'{dataset}_{method}');self.model.eval()
@@ -128,16 +136,26 @@ class InferenceEngine:
             original=None
             if stored:
                 original=next((x for x in self.data.cases[dataset] if x['id']==stored['id']),None)
-            scores=None
+            scores=None;score_error=None;score_start=time.perf_counter()
             if dataset=='qed' and refs:
                 from ckp_uld.evaluation import qed_scores
                 scores={method:{'token_f1':qed_scores(out['prediction'],refs)[0],
                     'exact_match':qed_scores(out['prediction'],refs)[1]} for method,out in outputs.items()}
+            if dataset=='pubmedqa' and refs:
+                try:
+                    scores=self.pubmed_scorer.score({m:o['prediction'] for m,o in outputs.items()},refs)
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception('PubMedQA scoring failed')
+                    score_error='Chưa chấm được điểm. Hãy tải bộ chấm bằng download_demo_metric_model.py và kiểm tra bộ nhớ.'
+            score_seconds=time.perf_counter()-score_start
             result={'mode':'LIVE_INFERENCE','generated_at':datetime.now(timezone.utc).isoformat(),
                 'dataset':dataset,'id':row['id'],'question':question,'context_used':row['context'],
                 'context_truncated':row.get('context_truncated',False),'references':refs,'device':str(self.device),
                 'prompt_tokens':len(row['prompt_ids']['student']),
                 'load_seconds':load_seconds,'generation_seconds':times,'outputs':outputs,'scores':scores,
+                'score_seconds':score_seconds,'score_error':score_error,'reference_source':reference_source,
+                'metric_settings':self.pubmed_scorer.settings if dataset=='pubmedqa' and refs else None,
                 'response_seconds':time.perf_counter()-start,
                 'checkpoint_steps':{m:self.data.results[dataset][m]['best']['step'] for m in outputs},
                 'backbone_revision':self.models['student']['revision'],'prompt_source':prompt_source,
@@ -150,6 +168,7 @@ class InferenceEngine:
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--dataset',choices=['qed','pubmedqa'],default='qed')
     parser.add_argument('--id');parser.add_argument('--question');parser.add_argument('--context-file',type=Path)
+    parser.add_argument('--reference-file',type=Path,help='Optional PubMedQA gold answer, used only for scoring.')
     parser.add_argument('--output',type=Path);args=parser.parse_args()
     engine=InferenceEngine();data=engine.data
     if args.question:
@@ -157,7 +176,8 @@ def main():
         question,context=args.question,args.context_file.read_text(encoding='utf-8')
     else:
         row=data.example(args.dataset,args.id or data.cases[args.dataset][0]['id']);question,context=row['question'],row['context']
-    result=engine.run(args.dataset,question,context)
+    reference=args.reference_file.read_text(encoding='utf-8') if args.reference_file else None
+    result=engine.run(args.dataset,question,context,reference)
     if args.output:args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
