@@ -104,7 +104,7 @@ Chạy python demo_app.py --open-browser trong terminal. Chạy trước một l
 0–30 giây: chọn QED Beijing, bấm Phân tích câu trả lời. CE trả People’s Republic of China, ULD trả Peking. Đây là đầu ra sinh mới.
 30–55 giây: đối chiếu F1/EM, mở token/top-5. Xác suất token chưa phải xác suất đáp án đúng, căn cứ là đối chiếu từ trong ngữ cảnh.
 55–90 giây: nếu còn thời gian dùng ca tác giả I Can Only Imagine (CE đúng, ULD sai), hoặc input riêng thủ đô Pháp với context Paris. Input riêng không tự có nhãn chuẩn.
-PubMedQA có tham chiếu thì chấm ROUGE-L/BERTScore cho cả CE và ULD sau sinh; không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không đưa vào prompt. Kết quả đã lưu nằm trong docs/ket_qua_thuc_nghiem.html. Nếu dùng kết quả lưu khi sự cố, phải nói rõ là lượt trước.
+PubMedQA có tham chiếu thì chấm ROUGE-L/BERTScore cho cả CE và ULD sau sinh; không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không đưa vào prompt. Chạy python build_demo_docs.py trước buổi demo để tạo docs/ket_qua_thuc_nghiem.html từ kết quả đã lưu. Nếu dùng kết quả lưu khi sự cố, phải nói rõ là lượt trước.
 
 TÀI LIỆU CHUẨN BỊ
 Dùng nhịp nói theo slide ở đầu tài liệu này.

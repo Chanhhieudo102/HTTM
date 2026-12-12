@@ -7,3 +7,10 @@ runs/
 checkpoints/models/
 *.partial
 evidence/demo_*.log
+~$*
+.venv-manim/
+deliverables/media/
+checkpoints/model_download_manifest.json
+checkpoints/metric_model_download_manifest.json
+evidence/live_demo_history.jsonl
+docs/ket_qua_thuc_nghiem.html

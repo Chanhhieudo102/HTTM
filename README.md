@@ -54,7 +54,7 @@ python demo_inference.py --dataset pubmedqa --id 23806388
 
 - [Dataset và nguồn dữ liệu](data/README.md) gồm dữ liệu gốc, các split seed 42 và manifest SHA-256. Có thể dựng lại bằng `python fetch_public_data.py` rồi `python prepare_dataset.py`.
 - [Mã huấn luyện và đánh giá](ckp_uld/) chạy với các cấu hình trong [configs/](configs/). [Notebook thực nghiệm](notebooks/experiment_with_outputs.ipynb) chứa mã và log của lượt chạy.
-- [Kết quả thực nghiệm và biểu đồ](docs/ket_qua_thuc_nghiem.html) được dựng từ đầu ra Kaggle bằng `python build_demo_docs.py`.
+- Chạy `python build_demo_docs.py` để dựng biểu đồ từ kết quả Kaggle rồi mở `docs/ket_qua_thuc_nghiem.html` trên máy.
 
 ### Huấn luyện trên Linux/Kaggle
 
