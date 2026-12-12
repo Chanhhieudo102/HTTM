@@ -1,0 +1,19 @@
+# Install the appropriate PyTorch build for CPU or CUDA first (see README).
+torch>=2.6,<3
+transformers==4.57.1
+peft==0.18.0
+accelerate==1.12.0
+bitsandbytes==0.48.2 ; platform_system == "Linux"
+gradio==6.17.3
+bert-score==0.3.13
+rouge-score==0.1.2
+safetensors>=0.4.5
+huggingface-hub>=0.34,<1
+requests
+kaggle>=1.7,<2
+pyarrow>=17
+pandas>=2.2
+matplotlib>=3.9
+tqdm>=4.66
+filelock>=3.16
+jupyterlab>=4

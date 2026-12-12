@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-12T09:39:04.147856+00:00",
+  "recorded_at": "2026-12-12T14:00:50.503887+00:00",
   "scope": "Fresh demo inference and reference-only PubMedQA scoring; no training or full-test rerun",
   "metric_parity": [
     {
@@ -192,7 +192,7 @@
   },
   "live_pubmedqa": {
     "mode": "LIVE_INFERENCE",
-    "generated_at": "2026-12-12T09:38:39.067604+00:00",
+    "generated_at": "2026-12-12T14:00:29.133836+00:00",
     "dataset": "pubmedqa",
     "id": "23806388",
     "question": "Do nomograms designed to predict biochemical recurrence (BCR) do a better job of predicting more clinically relevant prostate cancer outcomes than BCR?",
@@ -203,10 +203,10 @@
     ],
     "device": "cpu",
     "prompt_tokens": 391,
-    "load_seconds": 1.571086699999796,
+    "load_seconds": 1.9215340000000651,
     "generation_seconds": {
-      "raw_text": 14.567281999999977,
-      "uld": 4.519943100000091
+      "raw_text": 16.479011100000207,
+      "uld": 4.064741600000161
     },
     "outputs": {
       "raw_text": {
@@ -968,7 +968,7 @@
         "bertscore_f1": 91.02367758750916
       }
     },
-    "score_seconds": 0.2410412000008364,
+    "score_seconds": 0.23154040000008536,
     "score_error": null,
     "reference_source": "user scoring reference",
     "metric_settings": {
@@ -989,7 +989,7 @@
         "batch_size": 2
       }
     },
-    "response_seconds": 20.939888599999904,
+    "response_seconds": 22.74043090000032,
     "checkpoint_steps": {
       "raw_text": 157,
       "uld": 157
@@ -1016,7 +1016,7 @@
   },
   "custom_pubmedqa": {
     "mode": "LIVE_INFERENCE",
-    "generated_at": "2026-12-12T09:39:00.331719+00:00",
+    "generated_at": "2026-12-12T14:00:47.342424+00:00",
     "dataset": "pubmedqa",
     "id": "custom",
     "question": "What is the capital of France?",
@@ -1027,10 +1027,10 @@
     ],
     "device": "cpu",
     "prompt_tokens": 43,
-    "load_seconds": 1.2999989849049598e-06,
+    "load_seconds": 1.499999598308932e-06,
     "generation_seconds": {
-      "raw_text": 1.2314167999993515,
-      "uld": 1.249706000000515
+      "raw_text": 1.0982074000003195,
+      "uld": 1.1286341999993965
     },
     "outputs": {
       "raw_text": {
@@ -1218,7 +1218,7 @@
         "bertscore_f1": 100.0
       }
     },
-    "score_seconds": 0.042421899999681045,
+    "score_seconds": 0.047247499999684806,
     "score_error": null,
     "reference_source": "user scoring reference",
     "metric_settings": {
@@ -1239,7 +1239,7 @@
         "batch_size": 2
       }
     },
-    "response_seconds": 2.5895442999990337,
+    "response_seconds": 2.323950799999693,
     "checkpoint_steps": {
       "raw_text": 157,
       "uld": 157
@@ -1251,7 +1251,7 @@
   },
   "qed": {
     "mode": "LIVE_INFERENCE",
-    "generated_at": "2026-12-12T09:39:03.424031+00:00",
+    "generated_at": "2026-12-12T14:00:50.125902+00:00",
     "dataset": "qed",
     "id": "595996307760943345",
     "question": "what was the city of beijing previously known as",
@@ -1262,10 +1262,10 @@
     ],
     "device": "cpu",
     "prompt_tokens": 193,
-    "load_seconds": 1.7000002117129043e-06,
+    "load_seconds": 1.8000000636675395e-06,
     "generation_seconds": {
-      "raw_text": 1.7774391000002652,
-      "uld": 1.269820499999696
+      "raw_text": 1.6090434999996432,
+      "uld": 1.1317888000003222
     },
     "outputs": {
       "raw_text": {
@@ -1411,11 +1411,11 @@
         "exact_match": 100.0
       }
     },
-    "score_seconds": 0.005596000000878121,
+    "score_seconds": 0.004842500000449945,
     "score_error": null,
     "reference_source": "stored test reference",
     "metric_settings": null,
-    "response_seconds": 3.0837611999995715,
+    "response_seconds": 2.7827690000003713,
     "checkpoint_steps": {
       "raw_text": 440,
       "uld": 550
@@ -1441,12 +1441,12 @@
     }
   },
   "source_sha256": {
-    "demo_inference.py": "de7419410289f4f0a1198f3e0e852066962d0068a81e35b4c28d848d371fac4f",
-    "demo_metrics.py": "871c0f2ac34a0d730a9b392c539eb44bd483620e27c495051824927bda280dc8",
+    "demo_inference.py": "56190bc02c76d3036900e22aa405e242dc4913e65590de3e704423cfcc91a18e",
+    "demo_metrics.py": "b90bc94526ed69a3f2a2d9aef067478f5f5f9cb87e9edb813d2dc8d2a3e8a1f1",
     "demo_app.py": "5c459c18a66d36de550d8b4048e4af9dad786fff8fc386c5778cf09dfd613ed1",
-    "demo_ui.py": "358e1d1024def554c37582752026765d0c451ae8eca2a087f86f2119eeeb03c6",
-    "demo_explanation.py": "dde5d0dbe3124d0a407efe124afd91ebf36cb808806339c0c5297682ff3f9c6a",
-    "download_demo_metric_model.py": "a223b32e645907c6fdb1a87fd5feee12ea0e14d3ace79d2741b5ece56c31ea8c",
+    "demo_ui.py": "130740869ca10ca348e18b5000493577ec983645c7b9ef7a302d77198ce6a176",
+    "demo_generation.py": "5d600fe09240855e4888d2984f9fc8528ecb1d46722cd7e5448808139ae53f80",
+    "download_demo_assets.py": "5d8eaab90abc0ab285711f7e35fdc78f5d8caf62a2ca639c776aab0196ff5367",
     "requirements-demo.txt": "0bc448afc04d359b2a2b2c9da6fd7429738a9b5f8391cbbee5af6860d14cf43b"
   },
   "limits": [
@@ -1474,6 +1474,8 @@
         "bertscore_f1": "91.024"
       }
     },
-    "response_seconds": 28.03
+    "response_seconds": 28.03,
+    "source_commit": "05b70e04b50e9ecfa667bb6abec17368a9df12d6",
+    "note": "Browser observation recorded before module consolidation."
   }
 }

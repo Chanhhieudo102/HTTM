@@ -85,7 +85,7 @@ class DemoRunner:
         except (FileNotFoundError, OSError):
             LOGGER.exception('Offline demo assets could not be loaded')
             return {'request': request, 'error': 'Chưa tải đủ model/tokenizer hoặc checkpoint. '
-                    'Hãy làm theo mục Mang demo sang máy khác trong DEMO_README.md rồi thử lại.'}
+                    'Hãy làm theo mục Cài trên máy mới trong README.md rồi thử lại.'}
         except Exception:
             LOGGER.exception('Demo inference failed')
             return {'request': request, 'error': 'Chưa thể hoàn tất lượt chạy. Hãy thử lại; '

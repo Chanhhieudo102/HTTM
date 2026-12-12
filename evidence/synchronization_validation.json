@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-12T09:43:33.768102+00:00",
+  "recorded_at": "2026-12-12T14:01:07.933256+00:00",
   "scope": "Notebook, final report/slides, offline CLI/docs, and live demo checkpoint/metric-label consistency",
   "checks": {
     "notebook_snapshot": "PASS",
@@ -18,7 +18,7 @@
     "browser_observation": "PubMedQA fresh CE 10.390 ROUGE-L / 83.526 BERTScore; ULD 31.818 / 91.024; reference populated and controls restored"
   },
   "fixes": [
-    "demo.py now reports current ROUGE-L values and CI with explicit metric names",
+    "The results CLI reports current ROUGE-L values and CI with explicit metric names",
     "PubMedQA web tiles use ROUGE-L and BERTScore auxiliary labels rather than QED Token F1/EM",
     "DEMO_README distinguishes current reporting metric from historical selection metadata",
     "Fresh PubMedQA answers are scored using notebook settings and a scoring-only reference"
@@ -26,7 +26,7 @@
   "live_runs": {
     "qed": {
       "id": "595996307760943345",
-      "generated_at": "2026-12-12T09:39:03.424031+00:00",
+      "generated_at": "2026-12-12T14:00:50.125902+00:00",
       "predictions": {
         "raw_text": "People 's Republic of China",
         "uld": "Peking"
@@ -52,7 +52,7 @@
     },
     "pubmedqa": {
       "id": "23806388",
-      "generated_at": "2026-12-12T09:40:38.218683+00:00",
+      "generated_at": "2026-12-12T14:00:29.133836+00:00",
       "predictions": {
         "raw_text": "The Duke Prostate Center (DPC) nomogram, the Kattan postoperative nomogram, the Johns Hopkins Hospital (JHH) nomogram, and the joint CPDR/Cancer of the Prostate Strategic Urologic Research Endeavor (CaPSURE) nomogram are the most accurate predictors of BCR and PCSM among 1778 men in SEARCH.",
         "uld": "The nomograms can predict BCR and PCSM more accurately than BCR."
@@ -79,19 +79,19 @@
   },
   "source_sha256": {
     "notebooks/experiment_with_outputs.ipynb": "970ee7b83e3024a0033b313394565a9efe4f7e4b8d993630ef3936d6a215c308",
-    "deliverables/Bao_cao_ULD_nhom02.docx": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
-    "deliverables/Bao_cao_ULD_nhom02.pdf": "1102fdddf7a698fa13afd1970ea3ba5baf8dda6d8769ad4d3ec051ca60224a29",
+    "deliverables/Bao_cao_ULD_nhom02.docx": "bc88729b19480c3bff9b2cfc07e4ea8cd29abee9d587e83d8dc9b78862020079",
+    "deliverables/Bao_cao_ULD_nhom02.pdf": "1e6a8f5da162381d9eede3f056f9318d4f6dae8d3642b2b66f4d38fd25102a49",
     "deliverables/Slides_ULD_nhom02.pptx": "73f55aa597c2899f471e0f1c4d94f280784f9b93185f86420c2e72d42c39e9ee",
-    "demo.py": "2a306e675f282fd0d50e4b21ace2d920063c0c39496a56e7d9f9dcad2fd69b7e",
-    "demo_ui.py": "358e1d1024def554c37582752026765d0c451ae8eca2a087f86f2119eeeb03c6",
-    "DEMO_README.md": "740afb3c371ceee7997684ae5f881cc6eaddd340ae6a75ce860c74fccfba80f9",
-    "demo_inference.py": "de7419410289f4f0a1198f3e0e852066962d0068a81e35b4c28d848d371fac4f",
+    "verify_project.py": "e9fbeb08c0f3f724b7902cf0eed49c4683f07cd66e6cf67430b2d4cc7408a05b",
+    "demo_ui.py": "130740869ca10ca348e18b5000493577ec983645c7b9ef7a302d77198ce6a176",
+    "DEMO_README.md": "3b775b234a0715791034e0bfe4aecc8a4735da046da494bce351e806326f35dd",
+    "demo_inference.py": "56190bc02c76d3036900e22aa405e242dc4913e65590de3e704423cfcc91a18e",
     "demo_generation.py": "5d600fe09240855e4888d2984f9fc8528ecb1d46722cd7e5448808139ae53f80",
-    "demo_metrics.py": "871c0f2ac34a0d730a9b392c539eb44bd483620e27c495051824927bda280dc8",
+    "demo_metrics.py": "b90bc94526ed69a3f2a2d9aef067478f5f5f9cb87e9edb813d2dc8d2a3e8a1f1",
     "demo_app.py": "5c459c18a66d36de550d8b4048e4af9dad786fff8fc386c5778cf09dfd613ed1",
     "docs/ket_qua_thuc_nghiem.html": "96e1670528e93607b91a5c477cb40553f299d14f1316e70ce746eb169e5b5c56",
-    "docs/GIAI_THICH_SLIDE.md": "5e7f0080324f85854e48efff60dda62217af07a1f7578406fe8dd2b33634267d",
-    "DEMO_VA_QA.txt": "8b5254d43a9692d2b5b51583104bf4972df6d28723d145f61e8aea2e427950fd"
+    "docs/GIAI_THICH_SLIDE.md": "f1e08e764d3c74ea08c7a96637c5fdb943e2de37abb034e92ef3039407ddc6fa",
+    "DEMO_VA_QA.txt": "2e86daa46dd4109ddb467ce6ec93f9734bca4484174c4c4d28f1ba094bbe4544"
   },
   "limits": [
     "PubMedQA text similarity scoring requires a reference answer; it does not verify clinical correctness",

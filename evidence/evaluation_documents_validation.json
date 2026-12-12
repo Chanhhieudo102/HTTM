@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-12T09:43:33.215549+00:00",
+  "recorded_at": "2026-12-12T13:26:02.293433+00:00",
   "notebook_commit": "155a168",
   "report_pages": 14,
   "native_equations": 7,
@@ -35,8 +35,8 @@
   "training_rerun": false,
   "new_full_test_generation": false,
   "source_evaluation_validation_sha256": "ec52e3f5b2eb8462f511ad39913f48ed607511b6a6c1f239e87f1abcd449477c",
-  "docx_sha256": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
-  "pdf_sha256": "1102fdddf7a698fa13afd1970ea3ba5baf8dda6d8769ad4d3ec051ca60224a29",
+  "docx_sha256": "bc88729b19480c3bff9b2cfc07e4ea8cd29abee9d587e83d8dc9b78862020079",
+  "pdf_sha256": "1e6a8f5da162381d9eede3f056f9318d4f6dae8d3642b2b66f4d38fd25102a49",
   "pubmedqa": [
     -0.044677977998149085,
     0.5626212752500049
@@ -49,6 +49,6 @@
   "unit_tests_passed": 42,
   "project_integrity": "PASS",
   "docs_report_metric_and_ci_check": "PASS: ROUGE-L delta and CI; BERTScore secondary",
-  "word_validation": "word_live_pubmed_validation.json",
+  "word_validation": "word_full_audit_validation.json",
   "live_scoring_validation": "live_pubmed_scoring_validation.json"
 }

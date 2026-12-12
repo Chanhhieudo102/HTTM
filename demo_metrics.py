@@ -27,7 +27,7 @@ class PubMedScorer:
         required = ['config.json', 'model.safetensors', 'vocab.json', 'merges.txt',
                     'tokenizer_config.json']
         if any(not (METRIC_FOLDER / name).is_file() for name in required):
-            raise FileNotFoundError('Run download_demo_metric_model.py before scoring PubMedQA.')
+            raise FileNotFoundError('Run python download_demo_assets.py scorer before scoring PubMedQA.')
         from bert_score import BERTScorer
         from rouge_score.rouge_scorer import RougeScorer
         # A local directory ensures that inference never downloads models implicitly.

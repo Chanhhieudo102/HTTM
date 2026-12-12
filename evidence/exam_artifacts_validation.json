@@ -24,10 +24,10 @@
       13,
       14
     ],
-    "sha256": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
-    "pdf_sha256": "1102fdddf7a698fa13afd1970ea3ba5baf8dda6d8769ad4d3ec051ca60224a29",
+    "sha256": "bc88729b19480c3bff9b2cfc07e4ea8cd29abee9d587e83d8dc9b78862020079",
+    "pdf_sha256": "1e6a8f5da162381d9eede3f056f9318d4f6dae8d3642b2b66f4d38fd25102a49",
     "reporting_metric_pubmedqa": "rouge_l",
-    "validation_record": "word_live_pubmed_validation.json"
+    "validation_record": "word_full_audit_validation.json"
   },
   "presentation": {
     "slides": 24,
@@ -51,6 +51,6 @@
     "Paper PubMedQA metric is BERTScore; group reporting metric is ROUGE-L"
   ],
   "validation_boundary": "Structural and visual review; the 600-second presentation is a rehearsal plan, not a measured talk",
-  "updated_at": "2026-12-12T09:43:33.215549+00:00",
+  "updated_at": "2026-12-12T13:26:02.293433+00:00",
   "live_scoring_validation": "live_pubmed_scoring_validation.json"
 }

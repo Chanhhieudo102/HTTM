@@ -1,54 +1,129 @@
-NHÓM 02: 10 PHÚT SLIDE + 5 PHÚT DEMO/Q&A
+NHÓM 02 — THUYẾT TRÌNH THEO BÁO CÁO IMRaD
 
-16 slide chính và 8 slide dự phòng ẩn (17–24). Nhịp là đề xuất luyện tập, chưa phải số đo thuyết trình.
+24 slide • 10 phút trình bày và 5 phút demo, hỏi đáp. Thời lượng dưới đây là lịch tập đề xuất.
+Hiếu trình bày slide 1–13. Tâm trình bày slide 14–24.
 
-PHÂN CÔNG TRÌNH BÀY ĐỀ XUẤT
-Đỗ Chánh Hiếu (102220016): slide 1–7, 0:00–4:25.
-Nguyễn Hữu Tâm (102220040): slide 8–16, 4:25–10:00.
-Phân công này không xác nhận lịch sử đóng góp. Mỗi người trả lời đúng phần việc thực tế mình làm.
+0:00–0:15  |  Slide 1  |  Mở đầu
+Hướng tới chưng cất tri thức giữa các bộ tách token khác nhau: Hàm mất mát chưng cất logit phổ quát cho các mô hình ngôn ngữ lớn
+Giới thiệu đây là thực nghiệm tái lập một phần trên QED và PubMedQA. Teacher là mô hình sinh đáp án mẫu; student là mô hình nhỏ học từ các đáp án đó.
 
-KẾT QUẢ CẦN NHỚ
-QED: +1,181 Token F1, CI 95% [0,521;1,857].
-PubMedQA: +0,261 ROUGE-L F1 × 100, CI 95% [−0,045;0,563] chứa 0, chưa đủ bằng chứng cải thiện dương.
-Checkpoint PubMedQA vẫn chọn bằng BERTScore validation gốc. Không chọn lại checkpoint, không train hay sinh lại test khi đổi metric báo cáo.
+0:15–0:30  |  Slide 2  |  Đặt vấn đề
+Student học được gì ngoài đáp án của teacher?
+Hai student cùng học một đáp án mẫu. Nếu student học thêm xác suất dự đoán của teacher, chất lượng có tăng không và việc huấn luyện tốn thêm bao lâu?
 
-NHỊP TRÌNH BÀY
-0:00–0:20  Slide 1: Câu hỏi nghiên cứu và phạm vi tái lập.
-0:20–0:55  Slide 2: Teacher truyền kiến thức cho student thế nào?.
-0:55–1:35  Slide 3: CE: học tạo ra đáp án mẫu.
-1:35–2:25  Slide 4: ULD: học thêm cách phân bố xác suất.
-2:25–3:00  Slide 5: Khác tokenizer làm KL theo ID không phù hợp.
-3:00–3:40  Slide 6: Quy trình chưng cất và hai hàm mục tiêu.
-3:40–4:25  Slide 7: Thiết lập thực nghiệm.
-4:25–5:10  Slide 8: Kết quả đánh giá trên tập test.
-5:10–5:45  Slide 9: Chênh lệch khi bổ sung ULD.
-5:45–6:20  Slide 10: Diễn biến loss trên dữ liệu huấn luyện.
-6:20–7:05  Slide 11: Ví dụ định tính trên tập test.
-7:05–7:40  Slide 12: Chi phí huấn luyện hai nhánh student.
-7:40–8:25  Slide 13: So sánh với paper gốc.
-8:25–9:00  Slide 14: Ưu điểm và giới hạn của project.
-9:00–9:30  Slide 15: Demo suy luận trên checkpoint thật.
-9:30–10:00  Slide 16: Kết luận.
+0:30–0:55  |  Slide 3  |  Cơ sở lý thuyết
+Chưng cất tri thức (KD) là gì?
+Giả sử ảnh chụp một con mèo. Nhãn cứng cho biết đáp án là mèo. Nhãn mềm còn cho biết teacher đánh giá chó ở mức 19% và ô tô chỉ 1%. Khi học từ phân phối này, student cũng học được ảnh dễ nhầm với chó hơn với ô tô.
 
-SLIDE DỰ PHÒNG
-Slide 17: Dự phòng: Optimal Transport tổng quát.
-Slide 18: Dự phòng: rank L1 trong bản triển khai.
-Slide 19: Dự phòng: ví dụ rank theo hạng.
-Slide 20: Dự phòng: loss PubMedQA.
-Slide 21: Dự phòng: cấu hình paper và nhóm.
-Slide 22: Dự phòng: loss paper và code nhóm.
-Slide 23: Dự phòng: đối chiếu QED.
-Slide 24: Dự phòng: PubMedQA dùng hai thước đo khác nhau.
+0:55–1:20  |  Slide 4  |  Cơ sở lý thuyết
+Mô hình ngôn ngữ lớn (LLM) học gì từ teacher?
+LLM sinh từng mảnh văn bản gọi là token. Ở cấp chuỗi, student học từ cả đáp án “Peking”. Sau “P”, mục tiêu là “eking”. Ở cấp token, ta còn muốn biết student phân bổ xác suất cho những lựa chọn tiếp theo giống teacher đến đâu. KL giúp đo điều này.
+
+1:20–2:00  |  Slide 5  |  Cơ sở lý thuyết
+KL đo độ lệch giữa hai phân phối xác suất
+Giả sử chỉ có A và B. Teacher cho A 80%, student chỉ cho A 20%. Với mỗi token, lấy xác suất của teacher chia cho xác suất của student, lấy logarit tự nhiên rồi nhân với xác suất của teacher. Với A, tỉ số là 4 nên được khoảng 1,109. Với B, tỉ số là một phần tư nên được khoảng âm 0,277. Cộng lại được 0,832. Nếu hai mô hình dự đoán giống nhau, mọi tỉ số đều bằng 1, logarit của 1 bằng 0 nên KL bằng 0.
+
+2:00–2:30  |  Slide 6  |  Cơ sở lý thuyết
+Vì sao ghép theo ID có thể cho kết quả sai?
+[Video tự phát khoảng 16,5 giây.] Đầu tiên, nhìn theo ID. Cả hai mô hình cùng ghi 80% ở mã 0 nên tưởng như trùng nhau. Nhưng ở mã này, teacher chọn A còn student chọn B. Khi hai thanh của student đổi chỗ, A thẳng hàng với A, B thẳng hàng với B. KL khi đó xấp xỉ 0,832. Ta chỉ đổi cách ghép, xác suất vẫn giữ nguyên.
+
+2:30–2:55  |  Slide 7  |  Cơ sở lý thuyết
+Vì sao khác tokenizer gây khó cho KD ở cấp token?
+Trong hai tokenizer thật, ID 3430 là “Be” ở Qwen và “ club” ở GPT-2. Còn từ “Vietnam” có hai token bên Qwen nhưng ba bên GPT-2. Bước thứ hai đã lệch cả nội dung. Đệm thêm số 0 chỉ cân bằng độ dài, chưa tạo ra các lựa chọn tương ứng để tính KL.
+
+2:55–3:20  |  Slide 8  |  Phương pháp
+Vì sao nhóm kết hợp CE với ULD?
+Vì khó ghép từng token, nhóm dùng ULD để so xác suất cao nhất với cao nhất, rồi đến hạng hai. Trong ví dụ A và B, cả hai dãy sau sắp xếp đều là 80% và 20%. ULD bằng 0 vì hình dạng phân phối giống nhau. Nhóm giữ CE để student vẫn học đúng token A.
+
+3:20–3:35  |  Slide 9  |  Phương pháp
+Một teacher tạo đáp án cho cả hai nhánh student
+Qwen trả lời “Peking” cho câu hỏi về tên cũ của Beijing. Cả hai student học cùng đáp án bằng CE. Nhóm thêm ULD vào một nhánh để đo tác dụng của nó.
+
+3:35–3:55  |  Slide 10  |  Phương pháp
+Vì sao nhóm chọn teacher 3B và PubMedQA 10k?
+Trong bài gốc teacher 7B sinh đáp án ở chế độ suy luận. Nhóm dùng Qwen2.5-3B và QLoRA 4-bit trên hai T4. Giảm số mẫu giúp hoàn thành cả khâu tạo đích và hai lượt học student trong thời gian tiếp cận GPU.
+
+3:55–4:15  |  Slide 11  |  Phương pháp
+Chuẩn bị dữ liệu trước khi chưng cất
+Phân biệt số prompt ban đầu với số đáp án student thực sự học. PubMedQA có 500 câu test riêng. Không suy ra nguồn của 39 mẫu bù khi chưa có danh sách ID cuối.
+
+4:15–4:35  |  Slide 12  |  Phương pháp
+Softmax chuyển điểm logit thành xác suất
+Logit là điểm thô cho từng token. Softmax lấy hàm mũ của điểm rồi chia cho tổng. Ví dụ, token A có trọng số 13 trên 20 nên nhận 65%. Ta sẽ dùng lại ba xác suất này khi tính ULD.
+
+4:35–4:55  |  Slide 13  |  Phương pháp
+CE hướng student tới token của đáp án mẫu
+Ở một vị trí, CE dùng xác suất của token đích. Khi xác suất tăng từ 0,10 lên 0,90, loss giảm từ 2,303 còn 0,105. Ví dụ minh họa một bước dự đoán; tên riêng có thể gồm nhiều token.
+
+4:55–5:25  |  Slide 14  |  Phương pháp
+ULD so sánh các xác suất sau khi xếp hạng
+[Video tự phát khoảng 16,5 giây.] Hai bên xếp xác suất từ cao xuống thấp. Dãy student có hai giá trị nên ta đệm thêm 0. Ba chênh lệch tuyệt đối cộng lại bằng 0,40. Với “Vietnam”, ULD chỉ so hai bước đầu. Bước thứ hai vẫn lệch giữa “nam” và “iet”. CE tính cả ba token của student và token kết thúc.
+
+5:25–5:45  |  Slide 15  |  Phương pháp
+CE và ULD cùng điều chỉnh student như thế nào?
+Với hệ số 0,5, phần ULD 0,40 đóng góp 0,20 vào tổng loss 0,80. Như vậy, trong ví dụ này ULD đóng góp một phần tư giá trị loss. Tỷ lệ đó thay đổi theo batch. Ta giữ cố định teacher và dùng gradient để cập nhật các trọng số LoRA của student.
+
+5:45–6:10  |  Slide 16  |  Phương pháp
+Chọn checkpoint rồi đánh giá trên tập test
+Cả hai nhánh học năm epoch. Chọn adapter bằng validation rồi mới báo điểm test. Việc chuyển metric báo cáo PubMedQA sang ROUGE-L dùng lại dự đoán đã lưu và checkpoint đã chọn.
+
+6:10–6:40  |  Slide 17  |  Kết quả
+Điểm test của teacher và hai nhánh student
+Đọc hai dòng student trước. Trên QED, CE 54,38 và CE + ULD 55,56. Trên PubMedQA, CE 23,790 và CE + ULD 24,051. Hai dòng teacher cung cấp mốc đối chiếu.
+
+6:40–7:15  |  Slide 18  |  Kết quả
+Mức tăng rõ hơn trên QED
+Điểm là trung bình; thanh ngang là khoảng tin cậy bootstrap theo câu test. Trên QED khoảng nằm trọn bên phải mốc 0; PubMedQA có khoảng chứa 0. Hai trục ngang có thang riêng.
+
+7:15–7:45  |  Slide 19  |  Kết quả
+Thời gian huấn luyện student tăng khoảng 2,4 lần
+Đường loss ở bên trái là loss trên minibatch huấn luyện QED. Nêu tỷ số 2,46 và 2,37 từ vòng lặp student. Tổng pipeline PubMedQA 10k là khoảng 7 giờ 03 phút. Các số thời gian thuộc một lượt chạy.
+
+7:45–8:05  |  Slide 20  |  Kết quả
+ULD sửa đúng một câu và làm sai một câu khác
+Đọc một ca ULD trả lời đúng và một ca ULD trả lời sai. Nhấn mạnh trong câu hỏi thứ hai, người nghe cần phân biệt tên ban nhạc biểu diễn với tên người sáng tác.
+
+8:05–8:25  |  Slide 21  |  Kết quả
+Kiểm chứng checkpoint bằng suy luận trực tiếp
+Mô tả cùng một đầu vào đi vào hai checkpoint. Tham chiếu dùng để chấm sau sinh. Điểm ROUGE-L của mẫu PubMedQA trên màn hình chỉ mô tả một câu. Phần thao tác trực tiếp dành cho thời gian demo sau bài nói.
+
+8:25–9:00  |  Slide 22  |  Thảo luận
+QED tăng cùng chiều với các cặp đối chiếu trong bài gốc
+Bảng này dùng cùng hai cặp teacher/OPT-350m được chọn trong Bảng 5 của Word. Mức tăng cùng chiều trên QED là đối chiếu phù hợp. Khác thiết lập và thước đo PubMedQA làm hạn chế việc so sánh trực tiếp.
+
+9:00–9:30  |  Slide 23  |  Thảo luận
+Kết luận có giá trị trong phạm vi nào?
+Chỉ có một seed huấn luyện. Bootstrap hiện phản ánh biến thiên theo câu hỏi. Đề xuất chạy nhiều seed và thay đổi riêng quy mô dữ liệu, teacher hoặc trọng số ULD.
+
+9:30–10:00  |  Slide 24  |  Kết luận
+ULD giúp student trên QED, với chi phí huấn luyện cao hơn
+Trả lời lại hai câu hỏi mở đầu. Trong cấu hình đã đo, QED cải thiện, còn dấu hiệu trên PubMedQA chưa rõ. Chi phí vòng lặp student tăng khoảng 2,4 lần. Chuyển sang demo trực tiếp.
 
 DEMO 90 GIÂY, GIỮ KHOẢNG 210 GIÂY CHO Q&A
-Mở start_demo.bat hoặc http://127.0.0.1:7860. Chạy trước một lượt để nạp model.
+Chạy python demo_app.py --open-browser trong terminal. Chạy trước một lượt để nạp model.
 0–30 giây: chọn QED Beijing, bấm Phân tích câu trả lời. CE trả People’s Republic of China, ULD trả Peking. Đây là đầu ra sinh mới.
 30–55 giây: đối chiếu F1/EM, mở token/top-5. Xác suất token chưa phải xác suất đáp án đúng, căn cứ là đối chiếu từ trong ngữ cảnh.
 55–90 giây: nếu còn thời gian dùng ca tác giả I Can Only Imagine (CE đúng, ULD sai), hoặc input riêng thủ đô Pháp với context Paris. Input riêng không tự có nhãn chuẩn.
-PubMedQA có tham chiếu thì chấm ROUGE-L/BERTScore cho cả CE và ULD sau sinh; không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không đưa vào prompt. demo.py chỉ đọc bằng chứng lưu; giao diện inference là demo_app.py. Nếu dùng kết quả lưu khi sự cố, phải nói rõ là lượt trước.
+PubMedQA có tham chiếu thì chấm ROUGE-L/BERTScore cho cả CE và ULD sau sinh; không có tham chiếu thì chưa đánh giá chất lượng. Tham chiếu không đưa vào prompt. Kết quả đã lưu nằm trong docs/ket_qua_thuc_nghiem.html. Nếu dùng kết quả lưu khi sự cố, phải nói rõ là lượt trước.
 
 TÀI LIỆU CHUẨN BỊ
-Xem docs/GIAI_THICH_SLIDE.md và Speaker Notes trong PPTX.
+Dùng nhịp nói theo slide ở đầu tài liệu này.
+
+GỢI Ý GIẢI THÍCH KL KHI HỎI ĐÁP
+
+Vì sao có số hạng âm mà tổng KL vẫn không âm?
+Khi P nhỏ hơn Q, tỉ số P/Q nhỏ hơn 1 nên logarit âm. Một số hạng có thể âm, nhưng tổng KL trên hai phân phối chuẩn hóa luôn không âm. Dùng logarit tự nhiên thì đơn vị là nat. Kết quả 0,832 nat không phải tỉ lệ sai 83,2%.
+
+KL bằng 0 và ULD bằng 0 có ý nghĩa gì trong ví dụ?
+KL bằng 0 ở slide 6 là kết quả so nhầm theo mã. Khi ghép đúng, KL xấp xỉ 0,832. ULD bằng 0 ở slide 8 vì phương pháp chủ động bỏ danh tính token khi xếp hạng. CE bổ sung tín hiệu cho biết token nào là đích.
+
+Có thể dùng KL sau khi đổi tokenizer không?
+Có, nếu quy hai phân phối về cùng các lựa chọn trong cùng ngữ cảnh. Nếu chỉ khác thứ tự mã như ví dụ A và B, ta có thể sắp lại các cột. Nếu cách chia chuỗi cũng khác, một token có thể tương ứng với nhiều token ở phía còn lại. Chỉ đổi thứ tự cột sẽ không giải quyết được trường hợp đó.
+
+Công thức KL và quy ước logarit tự nhiên
+https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html
+Bài báo về ULD
+https://arxiv.org/abs/2402.12030v3
 
 CÂU HỎI DỰ KIẾN
 1. Teacher chuyển kiến thức cho student thế nào?
@@ -64,13 +139,13 @@ Một token đích có CE = −ln p. Ví dụ giả lập p=0,1 cho loss 2,303, 
 Hình dạng phân phối theo hạng, bỏ danh tính token. Rank loss thấp chưa chứng minh đáp án đúng. CE vẫn hướng tới token đích.
 
 5. Tại sao không dùng KL theo ID?
-Hai vocabulary không có cùng ý nghĩa ở từng tọa độ. Padding chỉ đổi chiều, không tạo ánh xạ ngữ nghĩa. KL còn có thể vô hạn nếu q(v)>0 nhưng p(v)=0.
+KL cần hai phân phối trên cùng tập lựa chọn. ID 3430 là “Be” trong Qwen và “ club” trong GPT-2. Đệm 0 chỉ làm hai dãy dài bằng nhau. Nếu có ánh xạ phù hợp về cùng tập lựa chọn, có thể xem xét dùng KL.
 
 6. Mọi C_ij=1 có dẫn tới rank L1 không?
 Với phân phối chuẩn hóa, mọi kế hoạch hợp lệ có tổng chi phí 1. Không dùng ma trận đó để suy ra nghiệm OT không tầm thường. Code đang tính rank L1 sau softmax/sort/pad.
 
 7. Ghép token ra sao?
-Theo vị trí token nội dung tới min(n_S,n_T), chưa căn chỉnh ngữ nghĩa và không dùng EOS cho rank loss.
+Nhóm ghép theo vị trí đến min(n_S, n_T) trên phần nội dung và loại EOS khỏi ULD. Với “Vietnam” đứng riêng, Qwen tách “Viet” + “nam”, GPT-2 tách “V” + “iet” + “nam”. ULD chỉ so hai vị trí đầu nên vị trí thứ hai vẫn lệch. CE dùng đủ token đích của student và EOS.
 
 8. Vì sao lambda=0,5?
 Đó là cấu hình lượt chạy, chưa có ablation. Lambda không biểu thị đóng góp 50%, và reduction khác paper nên chưa tương đương đúng một phần ba tác động của lambda=1,5.

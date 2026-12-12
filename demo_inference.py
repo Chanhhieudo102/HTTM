@@ -147,7 +147,7 @@ class InferenceEngine:
                 except Exception:
                     import logging
                     logging.getLogger(__name__).exception('PubMedQA scoring failed')
-                    score_error='Chưa chấm được điểm. Hãy tải bộ chấm bằng download_demo_metric_model.py và kiểm tra bộ nhớ.'
+                    score_error='Chưa chấm được điểm. Hãy tải bộ chấm bằng python download_demo_assets.py scorer và kiểm tra bộ nhớ.'
             score_seconds=time.perf_counter()-score_start
             result={'mode':'LIVE_INFERENCE','generated_at':datetime.now(timezone.utc).isoformat(),
                 'dataset':dataset,'id':row['id'],'question':question,'context_used':row['context'],
