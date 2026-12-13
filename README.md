@@ -1,14 +1,15 @@
 # Universal Logit Distillation — Nhóm 02
 
-Đỗ Chánh Hiếu — 102220016; Nguyễn Hữu Tâm — 102220040.
+Đỗ Chánh Hiếu (102220016) và Nguyễn Hữu Tâm (102220040)
 
-Tái lập một phần ULD: Qwen2.5-3B-Instruct QLoRA → GPT-2 Medium LoRA, QED và PubMedQA 10k. Bài gốc: https://arxiv.org/abs/2402.12030v3.
+Trường Đại học Bách khoa Đà Nẵng, Việt Nam · Học phần Các hệ thống thông minh
+
+Nhóm tái lập một phần bài báo [Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs](https://arxiv.org/abs/2402.12030v3). Hai phiên bản GPT-2 Medium học từ cùng đáp án do Qwen2.5-3B-Instruct sinh trên QED và PubMedQA. Nhóm so sánh CE với CE + ULD để đo ảnh hưởng của ULD đến chất lượng câu trả lời và thời gian huấn luyện.
 
 ## Báo cáo và slide mới nhất
 
-- [Báo cáo Word](deliverables/Bao_cao_ULD_nhom02.docx) và [PDF](deliverables/Bao_cao_ULD_nhom02.pdf): 14 trang theo template, cấu trúc IMRaD, 7 công thức chính trong Methods.
-- [Slide PowerPoint](deliverables/Slides_ULD_nhom02.pptx): 24 slide theo cấu trúc IMRaD, thời lượng dự kiến 10 phút.
-- [Hướng dẫn nói cho 24 slide, demo và Q&A](DEMO_VA_QA.txt).
+- [Báo cáo Word](deliverables/Bao_cao_ULD_nhom02.docx) và [bản PDF](deliverables/Bao_cao_ULD_nhom02.pdf) gồm 14 trang theo cấu trúc IMRaD và mẫu SPLNPROC.
+- [Bài trình chiếu PowerPoint](deliverables/Slides_ULD_nhom02.pptx) gồm 24 slide. Hoạt ảnh minh họa KL và ULD đã được nhúng ở slide 6 và 14. [Mã nguồn Manim](deliverables/minh_hoa_manim.py) dùng để dựng lại hai hoạt ảnh.
 
 ## Chạy từ terminal
 
@@ -18,7 +19,13 @@ Mở terminal tại thư mục chứa `demo_app.py`. Trên máy Windows đã chu
 .\.venv\Scripts\python.exe demo_app.py --open-browser
 ```
 
-Web mở tại http://127.0.0.1:7860. Chọn QED hoặc PubMedQA, nhập câu hỏi và đoạn văn, rồi bấm **Phân tích câu trả lời** để xem đáp án CE và CE + ULD. Với đáp án tham chiếu, QED chấm Token F1/Exact Match và PubMedQA chấm ROUGE-L/BERTScore. Điểm xác suất token thể hiện mức tin cậy của mô hình khi chọn từng token. Nhấn `Ctrl+C` trong terminal để dừng web.
+Web mở tại http://127.0.0.1:7860. Nếu cổng 7860 đang được dùng, thêm `--port 7861` vào lệnh trên. Nhấn `Ctrl+C` trong terminal để dừng web.
+
+1. Chọn **QED** hoặc **PubMedQA**, sau đó chọn câu mẫu hoặc nhập câu hỏi và ngữ cảnh.
+2. Bấm **Phân tích câu trả lời** để so sánh đáp án của CE và CE + ULD. Xác suất của từng token cho biết mô hình ưu tiên token đó đến mức nào. Xác suất cao chưa đảm bảo câu trả lời đúng.
+3. Khi có đáp án tham chiếu, demo chấm Token F1 và Exact Match cho QED, ROUGE-L và BERTScore cho PubMedQA.
+
+**Thử tiếng Việt.** Cuối danh sách QED có hai câu gắn nhãn `[Tiếng Việt]` về thủ đô của Pháp và năm thành lập câu lạc bộ. Nhóm chọn hai câu mà cả hai mô hình trả lời đúng trong 10 câu tự soạn. Các ví dụ này nằm ngoài tập kiểm thử QED. Nếu sửa câu hỏi hoặc ngữ cảnh, demo sẽ bỏ đáp án tham chiếu của mẫu cũ.
 
 ### Cài trên máy mới
 
@@ -45,6 +52,8 @@ Nếu cần khôi phục adapter, dùng tài khoản Kaggle có quyền đọc n
 
 ```sh
 python demo_inference.py --dataset qed --id 595996307760943345
+python demo_inference.py --dataset qed --id VI02
+python demo_inference.py --dataset qed --id VI04
 python demo_inference.py --dataset pubmedqa --id 23806388
 ```
 
