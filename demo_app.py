@@ -20,7 +20,7 @@ def empty_results(message='Sẵn sàng.'):
 
 
 def sample_choices(dataset):
-    return [(case['question'], case['id']) for case in DATA.cases.get(dataset, [])]
+    return DATA.sample_choices(dataset)
 
 
 def reference_update(dataset, row=None):

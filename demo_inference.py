@@ -7,6 +7,20 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 OUTPUT=ROOT/'checkpoints/kaggle_output'
 
+# Handwritten examples for the demo only. Keep them out of the Kaggle test split.
+QED_VI_EXAMPLES = {
+    'VI02': {
+        'question': 'Thủ đô của Pháp là thành phố nào?',
+        'context': 'Pháp có nhiều thành phố lớn. Paris là thủ đô của Pháp.',
+        'references': ['Paris'],
+    },
+    'VI04': {
+        'question': 'Câu lạc bộ được thành lập vào năm nào?',
+        'context': 'Câu lạc bộ được thành lập vào năm 2018. Đến năm 2022, câu lạc bộ có 50 thành viên.',
+        'references': ['2018'],
+    },
+}
+
 def read_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 def read_jsonl(path):return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line.strip()]
 
@@ -23,15 +37,17 @@ class DemoData:
             self.summaries[dataset]=read_json(run/'evaluation/summary.json')
         if set(self.runs)!={'qed','pubmedqa'}:raise FileNotFoundError('Missing downloaded Kaggle run metadata.')
 
-    def sample_choices(self,dataset):
-        choices=[]
-        for case in self.cases[dataset]:
-            sign='tăng điểm' if case['delta']>0 else 'giảm điểm' if case['delta']<0 else 'đồng điểm'
-            choices.append((f"{sign}: {case['question'][:95]}",case['id']))
+    def sample_choices(self, dataset):
+        choices = [(case['question'], case['id']) for case in self.cases.get(dataset, [])]
+        if dataset == 'qed':
+            choices.extend((f"[Tiếng Việt] {row['question']}", key)
+                           for key, row in QED_VI_EXAMPLES.items())
         return choices
 
     def example(self,dataset,identifier):
         if dataset not in self.tests:raise ValueError('Hãy chọn bộ mô hình QED hoặc PubMedQA.')
+        if dataset == 'qed' and identifier in QED_VI_EXAMPLES:
+            return {'id': identifier, **QED_VI_EXAMPLES[identifier]}
         if identifier is None or str(identifier) not in self.tests[dataset]:
             raise ValueError('Mẫu không còn hợp lệ. Hãy chọn lại một câu hỏi mẫu.')
         return self.tests[dataset][str(identifier)]
@@ -136,6 +152,14 @@ class InferenceEngine:
             original=None
             if stored:
                 original=next((x for x in self.data.cases[dataset] if x['id']==stored['id']),None)
+            elif dataset == 'qed':
+                # Look up the label only after generation and only for unedited inputs.
+                for identifier, example in QED_VI_EXAMPLES.items():
+                    if question == example['question'] and context == example['context']:
+                        row['id'] = identifier
+                        refs = example['references']
+                        reference_source = 'Vietnamese demo example'
+                        break
             scores=None;score_error=None;score_start=time.perf_counter()
             if dataset=='qed' and refs:
                 from ckp_uld.evaluation import qed_scores

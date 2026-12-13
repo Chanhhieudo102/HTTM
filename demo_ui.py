@@ -82,7 +82,7 @@ def explanation(result, method):
     if scores and result.get('dataset', 'qed') == 'qed':
         score = scores[method]
         if score['exact_match'] == 100:
-            parts.append('<p><b>Đối chiếu:</b> khớp đáp án chuẩn của mẫu test.</p>')
+            parts.append('<p><b>Đối chiếu:</b> khớp đáp án tham chiếu.</p>')
         else:
             refs = ' | '.join(result['references'])
             parts.append('<p><b>Đối chiếu:</b> chưa khớp hoàn toàn đáp án chuẩn: '
@@ -161,6 +161,8 @@ def render_result(result):
              f'<span>Đầu ra ULD: {result["outputs"]["uld"]["generated_tokens"]} token</span></div>')
     refs = ' | '.join(result['references'])
     note = ('Đáp án chuẩn để chấm điểm: ' + escape(refs)) if refs else 'Chưa có đáp án chuẩn để chấm điểm chất lượng cho đầu vào này.'
+    if result.get('reference_source') == 'Vietnamese demo example':
+        note += ' Đây là ví dụ tiếng Việt do nhóm tự soạn và chọn sau khi chạy thử, ngoài tập kiểm thử QED.'
     if result['dataset'] == 'pubmedqa':
         note += ' ROUGE-L đo trùng khớp theo thứ tự từ; BERTScore đo tương đồng văn bản. Các điểm này không xác nhận tính đúng y khoa.'
     if result.get('score_error'):
