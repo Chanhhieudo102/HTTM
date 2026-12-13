@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "recorded_at": "2026-12-12T13:25:16.592457+00:00",
-  "scope": "Full Word report review against SPLNPROC 2510 and supplied course requirements",
+  "recorded_at": "2026-12-13T03:10:14.887115+00:00",
+  "scope": "SPLNPROC 2510 formatting and numbering follow-up. Prior course content checks retained.",
   "report_pages": 14,
   "native_equations": 7,
   "tables": 6,
@@ -9,9 +9,9 @@
   "references": 8,
   "abstract_words_whitespace": 204,
   "reference_order": "first citation",
-  "docx_sha256": "bc88729b19480c3bff9b2cfc07e4ea8cd29abee9d587e83d8dc9b78862020079",
-  "pdf_sha256": "1e6a8f5da162381d9eede3f056f9318d4f6dae8d3642b2b66f4d38fd25102a49",
-  "source_docx_sha256": "60f106a16e122cffd7a0b7fadd8a74737f32e8f74b6cfd8b65d639513150c6bd",
+  "docx_sha256": "66c75b214801b10ba6bf60d28e45ad9a8a0183a50fe493063276a4a92ec1cb57",
+  "pdf_sha256": "1c2c4d4284c07175f050a958fdef7209aeaec77d1aec7fd95a433b1744286026",
+  "source_docx_sha256": "807fd9ec5574e9a33015a72fb35015591e6fe28c2cb961d16659ed7400567ef4",
   "template_sha256": "257ec3d1c458f8b8c7438edb35ff3ace39d62bece9aad3009f272782902005bb",
   "official_template_identical_to_user": true,
   "official_template_package": "https://cms-resources.apps.public.k8s.springernature.io/springer-cms/rest/v1/content/27841328/data/v1",
@@ -19,8 +19,7 @@
   "template_styles_numbering_theme_fonts_preserved": true,
   "template_geometry_styles_preserved": true,
   "changed_docx_parts": [
-    "word/document.xml",
-    "word/_rels/document.xml.rels"
+    "word/document.xml"
   ],
   "visual_review_pages": [
     1,
@@ -38,8 +37,7 @@
     13,
     14
   ],
-  "pdf_export": "Microsoft Word 16.0 read-only ExportAsFixedFormat; equations inspected visually",
-  "render_issue_resolved": "LibreOffice export omitted OMML even on baseline; final PDF exported natively by Microsoft Word",
+  "pdf_export": "LibreOffice PDF export. Microsoft Word verified 14 pages, 7 native equations, 15 sequence fields, 16 internal references and 9 hyperlinks.",
   "math_content_unchanged": true,
   "math_typography_fix": "Native n_S subscripts in equation (5)",
   "experimental_tables_unchanged": true,
@@ -60,5 +58,21 @@
   "feature_evidence_sha256": "96122b2018ee3ea168e406d59fca8e87211327760d30b0a1e6553979f83a1a42",
   "report_source_sha256": "1201d869c44b45d7bc65a9e04e509bb27bca0619e7228529b667caa9add485bb",
   "feature_evidence_sha256_at_word_review": "d262930bbe598a9d918c8a047d5d6061aea24eea85021bbdcc4e18f055d6790a",
-  "feature_evidence_rechecked_at": "2026-12-12T14:00:50.503887+00:00"
+  "feature_evidence_rechecked_at": "2026-12-12T14:00:50.503887+00:00",
+  "numbering_review": {
+    "first_paragraphs_no_indent": [
+      "3.4",
+      "after Table 6",
+      "4.4"
+    ],
+    "section_headings": 5,
+    "subsection_headings": 17,
+    "SEQ": {
+      "Table": 6,
+      "Figure": 2,
+      "Equation": 7
+    },
+    "internal_REF": 16,
+    "reference_list_heading_numbered": false
+  }
 }

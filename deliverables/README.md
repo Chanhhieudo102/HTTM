@@ -1,7 +1,7 @@
 # Báo cáo và slide hoàn thiện
 
 - `Bao_cao_ULD_nhom02.docx`: báo cáo Word theo template, 14 trang, cấu trúc IMRaD, 7 công thức chính, 6 bảng và 2 hình loss.
-- `Bao_cao_ULD_nhom02.pdf`: bản PDF xuất trực tiếp từ Word và đã kiểm tra toàn bộ 14 trang.
+- `Bao_cao_ULD_nhom02.pdf`: bản PDF xuất từ LibreOffice, đã kiểm tra đủ 14 trang.
 - `Slides_ULD_nhom02.pptx`: 24 slide theo mạch báo cáo IMRaD, thời lượng dự kiến 10 phút.
 
 Kịch bản trình bày từng slide, demo và Q&A nằm trong [hướng dẫn của nhóm](../DEMO_VA_QA.txt).
@@ -10,7 +10,7 @@ Kết quả thực nghiệm lấy từ lượt chạy Kaggle đã lưu; đợt h
 
 Đánh giá PubMedQA đã đồng bộ notebook 155a168: ROUGE-L F1 × 100, CE 23,790 và ULD 24,051, CI của chênh lệch [−0,045;0,563] chứa 0. Checkpoint và dự đoán giữ nguyên; BERTScore còn là metric chọn checkpoint gốc/chỉ số phụ.
 
-Báo cáo đã rà toàn bộ theo SPLNPROC 2510 và yêu cầu thi CK: 14 trang, 7 công thức native, 8 nguồn tham khảo; đã sửa caption/callout và làm rõ Methods, thêm khai báo lợi ích theo tác giả. PDF hiện tại xuất từ Microsoft Word 16.0 và kiểm tra đủ 14 trang, bao gồm toàn bộ công thức. Bằng chứng: `../evidence/word_full_audit_validation.json`.
+Báo cáo đã rà toàn bộ theo SPLNPROC 2510 và yêu cầu thi CK: 14 trang, 7 công thức native, 8 nguồn tham khảo; đã sửa caption/callout và làm rõ Methods, thêm khai báo lợi ích theo tác giả. Microsoft Word xác nhận 14 trang, 7 công thức, 15 trường đánh số và 16 tham chiếu nội bộ. Vị trí ngắt trang trong PDF có thể khác Word. Bằng chứng: `../evidence/word_full_audit_validation.json`.
 
 ## Hoạt ảnh Manim
 
