@@ -3,13 +3,21 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 import time
 
 import requests
 
 from demo_metrics import ROOT, METRIC_REPO, METRIC_REVISION, METRIC_FOLDER
+
+
+def file_details(path):
+    with path.open('rb') as handle:
+        size = os.fstat(handle.fileno()).st_size
+        digest = hashlib.file_digest(handle, 'sha256').hexdigest()
+    return {'bytes': size, 'sha256': digest}
 
 
 def fetch_file(url, path, *, timeout=(30, 120)):
@@ -38,11 +46,9 @@ def fetch_file(url, path, *, timeout=(30, 120)):
                 if partial is not None:
                     partial.unlink(missing_ok=True)
 
-    with path.open('rb') as handle:
-        digest = hashlib.file_digest(handle, 'sha256').hexdigest()
-    size = path.stat().st_size
-    print(f'{path.name}: {size} bytes', flush=True)
-    return {'bytes': size, 'sha256': digest}
+    details = file_details(path)
+    print(f"{path.name}: {details['bytes']} bytes", flush=True)
+    return details
 
 
 def write_manifest(path, entries):
@@ -153,22 +159,50 @@ def kernel_urls():
                 return urls
 
 
+def matches_adapter(path, expected):
+    if not path.is_file():
+        return False
+    if file_details(path) == expected:
+        return True
+    if path.name != 'adapter_config.json':
+        return False
+    # A Windows checkout can convert the archived JSON to CRLF.
+    normalized = path.read_bytes().replace(b'\r\n', b'\n')
+    return len(normalized) == expected['bytes'] and hashlib.sha256(normalized).hexdigest() == expected['sha256']
+
+
+def restore_adapter(url, path, expected):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent) as directory:
+        staged = Path(directory) / path.name
+        if fetch_file(url, staged, timeout=(20, 60)) != expected:
+            raise OSError(f'Downloaded adapter differs from the recorded size or SHA-256: {path}')
+        staged.replace(path)
+
+
 def download_adapters():
     selected = selected_files()
-    urls = kernel_urls()
-    missing = selected.keys() - urls.keys()
+    manifest = json.loads((ROOT / 'checkpoints/download_manifest.json').read_text(encoding='utf-8'))
+    expected = {
+        entry['path']: {'bytes': entry['bytes'], 'sha256': entry['sha256']}
+        for entry in manifest['files']
+    }
+    missing = selected.keys() - expected.keys()
     if missing:
-        raise FileNotFoundError(f'Missing adapter files: {sorted(missing)}')
+        raise ValueError(f'Adapter files missing from the recorded manifest: {sorted(missing)}')
+    pending = [name for name, path in selected.items() if not matches_adapter(path, expected[name])]
+    if pending:
+        urls = kernel_urls()
+        missing = set(pending) - urls.keys()
+        if missing:
+            raise FileNotFoundError(f'Missing adapter files: {sorted(missing)}')
 
-    def download(name):
-        return {'path': name, **fetch_file(urls[name], selected[name], timeout=(20, 60))}
+        def download(name):
+            restore_adapter(urls[name], selected[name], expected[name])
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        entries = list(pool.map(download, selected))
-    write_manifest(ROOT / 'checkpoints/download_manifest.json', {
-        'source': f'https://www.kaggle.com/code/{KERNEL}/output', 'files': entries,
-    })
-    print('Selected checkpoint files verified:', len(entries), flush=True)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(download, pending))
+    print('Selected checkpoint files verified:', len(selected), flush=True)
 
 
 def main():
